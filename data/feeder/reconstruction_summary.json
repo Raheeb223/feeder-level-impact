@@ -1,0 +1,25 @@
+{
+ "feeder": "40312",
+ "name": "Jalkuri",
+ "substation_osm_way": 148114253,
+ "substation_lonlat": [
+  90.4867913,
+  23.6598921
+ ],
+ "poles_gis": 1047,
+ "nodes_after_merge": 1041,
+ "nodes_kept": 451,
+ "buses": 78,
+ "lines": 77,
+ "route_length_km": 10.67233527408052,
+ "span_median_m": 24.292227947891995,
+ "span_p95_m": 43.51237438508234,
+ "span_max_m": 140.260720291841,
+ "first_span_m": 265.14595358725967,
+ "nDT": 59,
+ "kVA": 14100,
+ "cable11_m": 333.4599892,
+ "cable_share_route": 0.03124526925328715,
+ "n_candidates": 60,
+ "n_feeders_gis": 691
+}

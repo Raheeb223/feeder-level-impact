@@ -1,0 +1,39 @@
+# Allow-list: only the model code, the Simulink circuits and small input data are tracked.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/CITATION.cff
+!/requirements.txt
+!/run_all.m
+!/code/
+!/data/
+
+# --- code: exclude manuscript-production and literature tooling
+/code/__pycache__/
+**/__pycache__/
+/code/graphical_abstract/
+/code/release_templates/
+/code/circuit/
+/code/lit_*.py
+/code/make_bib.py
+/code/make_lit_matrix.py
+/code/make_highlights.py
+/code/verify_dois.py
+/code/crossref_tools.py
+/code/check_numbers.py
+/code/number_whitelist.csv
+/code/make_packages.py
+/code/compare_old_new.py
+*.asv
+*.slxc
+/code/simulink/slprj/
+
+# --- data: large raw downloads are re-created by the download scripts
+/data/*.mat
+/data/assumptions.csv
+/data/raw_pgcb/
+/data/raw_dpdc/*
+!/data/raw_dpdc/download_log.txt
+/data/raw_dpdc/docs/

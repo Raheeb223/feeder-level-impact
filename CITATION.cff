@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Feeder-level impact of easy-bike (E3W) charging in Bangladesh: GIS-parameterised 11 kV feeder, 10-vehicle garage, physics-informed machine learning and charging control"
+type: software
+authors:
+  - family-names: "Sadman"
+    given-names: "Raheeb"
+    affiliation: "Department of Electrical and Electronic Engineering, BRAC University, Dhaka, Bangladesh"
+repository-code: "https://github.com/Raheeb223/feeder-level-impact"
+license: MIT
+keywords:
+  - electric three-wheeler
+  - easy-bike
+  - distribution feeder
+  - OpenDSS
+  - Simscape Electrical
+  - transformer ageing
+  - harmonics
+  - smart charging
+  - machine learning

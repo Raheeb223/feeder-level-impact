@@ -1,0 +1,228 @@
+clear
+set DefaultBaseFrequency=50
+new circuit.jalkuri basekv=11.0 pu=1.0 phases=3 bus1=b0 MVAsc3=218.750 MVAsc1=218.750 x1r1=20.0 x0r0=20.0
+new wiredata.dog Rdc=0.30634 Rac=0.30634 Runits=km diam=14.15 radunits=mm normamps=285
+new wiredata.wasp Rdc=0.30287 Rac=0.30287 Runits=km diam=13.17 radunits=mm normamps=249
+new linegeometry.mv nconds=3 nphases=3 reduce=no units=m
+~ cond=1 wire=dog x=0.0 h=9.0
+~ cond=2 wire=dog x=0.75 h=9.0
+~ cond=3 wire=dog x=1.5 h=9.0
+new linegeometry.lv nconds=4 nphases=3 reduce=no units=m
+~ cond=1 wire=wasp x=0 h=7.00
+~ cond=2 wire=wasp x=0 h=6.70
+~ cond=3 wire=wasp x=0 h=6.40
+~ cond=4 wire=wasp x=0 h=6.10
+new line.l1 bus1=b0 bus2=b1 geometry=mv length=0.26515 units=km rho=100.0
+new line.l2 bus1=b1 bus2=b2 geometry=mv length=0.01033 units=km rho=100.0
+new line.l3 bus1=b2 bus2=b3 geometry=mv length=0.03535 units=km rho=100.0
+new line.l4 bus1=b3 bus2=b4 geometry=mv length=0.03587 units=km rho=100.0
+new line.l5 bus1=b3 bus2=b5 geometry=mv length=0.16423 units=km rho=100.0
+new line.l6 bus1=b5 bus2=b6 geometry=mv length=0.00675 units=km rho=100.0
+new line.l7 bus1=b5 bus2=b7 geometry=mv length=0.14484 units=km rho=100.0
+new line.l8 bus1=b6 bus2=b8 geometry=mv length=0.18910 units=km rho=100.0
+new line.l9 bus1=b8 bus2=b9 geometry=mv length=0.05673 units=km rho=100.0
+new line.l10 bus1=b2 bus2=b10 geometry=mv length=0.49624 units=km rho=100.0
+new line.l11 bus1=b9 bus2=b11 geometry=mv length=0.06444 units=km rho=100.0
+new line.l12 bus1=b10 bus2=b12 geometry=mv length=0.00265 units=km rho=100.0
+new line.l13 bus1=b8 bus2=b13 geometry=mv length=0.19043 units=km rho=100.0
+new line.l14 bus1=b13 bus2=b14 geometry=mv length=0.00751 units=km rho=100.0
+new line.l15 bus1=b10 bus2=b15 geometry=mv length=0.11992 units=km rho=100.0
+new line.l16 bus1=b14 bus2=b16 geometry=mv length=0.10476 units=km rho=100.0
+new line.l17 bus1=b11 bus2=b17 geometry=mv length=0.31500 units=km rho=100.0
+new line.l18 bus1=b14 bus2=b18 geometry=mv length=0.37279 units=km rho=100.0
+new line.l19 bus1=b16 bus2=b19 geometry=mv length=0.19734 units=km rho=100.0
+new line.l20 bus1=b18 bus2=b20 geometry=mv length=0.00287 units=km rho=100.0
+new line.l21 bus1=b16 bus2=b21 geometry=mv length=0.25235 units=km rho=100.0
+new line.l22 bus1=b18 bus2=b22 geometry=mv length=0.07037 units=km rho=100.0
+new line.l23 bus1=b22 bus2=b23 geometry=mv length=0.00086 units=km rho=100.0
+new line.l24 bus1=b19 bus2=b24 geometry=mv length=0.16525 units=km rho=100.0
+new line.l25 bus1=b21 bus2=b25 geometry=mv length=0.20500 units=km rho=100.0
+new line.l26 bus1=b25 bus2=b26 geometry=mv length=0.12214 units=km rho=100.0
+new line.l27 bus1=b25 bus2=b27 geometry=mv length=0.23891 units=km rho=100.0
+new line.l28 bus1=b27 bus2=b28 geometry=mv length=0.04410 units=km rho=100.0
+new line.l29 bus1=b27 bus2=b29 geometry=mv length=0.05809 units=km rho=100.0
+new line.l30 bus1=b29 bus2=b30 geometry=mv length=0.00816 units=km rho=100.0
+new line.l31 bus1=b29 bus2=b31 geometry=mv length=0.07200 units=km rho=100.0
+new line.l32 bus1=b31 bus2=b32 geometry=mv length=0.00169 units=km rho=100.0
+new line.l33 bus1=b32 bus2=b33 geometry=mv length=0.16794 units=km rho=100.0
+new line.l34 bus1=b31 bus2=b34 geometry=mv length=0.33271 units=km rho=100.0
+new line.l35 bus1=b33 bus2=b35 geometry=mv length=0.11539 units=km rho=100.0
+new line.l36 bus1=b34 bus2=b36 geometry=mv length=0.02153 units=km rho=100.0
+new line.l37 bus1=b34 bus2=b37 geometry=mv length=0.13070 units=km rho=100.0
+new line.l38 bus1=b37 bus2=b38 geometry=mv length=0.01967 units=km rho=100.0
+new line.l39 bus1=b37 bus2=b39 geometry=mv length=0.04543 units=km rho=100.0
+new line.l40 bus1=b39 bus2=b40 geometry=mv length=0.06808 units=km rho=100.0
+new line.l41 bus1=b40 bus2=b41 geometry=mv length=0.14679 units=km rho=100.0
+new line.l42 bus1=b36 bus2=b42 geometry=mv length=0.35719 units=km rho=100.0
+new line.l43 bus1=b42 bus2=b43 geometry=mv length=0.07342 units=km rho=100.0
+new line.l44 bus1=b42 bus2=b44 geometry=mv length=0.06314 units=km rho=100.0
+new line.l45 bus1=b41 bus2=b45 geometry=mv length=0.07760 units=km rho=100.0
+new line.l46 bus1=b43 bus2=b46 geometry=mv length=0.00244 units=km rho=100.0
+new line.l47 bus1=b38 bus2=b47 geometry=mv length=0.30978 units=km rho=100.0
+new line.l48 bus1=b44 bus2=b48 geometry=mv length=0.04699 units=km rho=100.0
+new line.l49 bus1=b41 bus2=b49 geometry=mv length=0.08269 units=km rho=100.0
+new line.l50 bus1=b47 bus2=b50 geometry=mv length=0.05080 units=km rho=100.0
+new line.l51 bus1=b48 bus2=b51 geometry=mv length=0.10479 units=km rho=100.0
+new line.l52 bus1=b47 bus2=b52 geometry=mv length=0.15984 units=km rho=100.0
+new line.l53 bus1=b50 bus2=b53 geometry=mv length=0.13605 units=km rho=100.0
+new line.l54 bus1=b53 bus2=b54 geometry=mv length=0.03193 units=km rho=100.0
+new line.l55 bus1=b54 bus2=b55 geometry=mv length=0.12772 units=km rho=100.0
+new line.l56 bus1=b53 bus2=b56 geometry=mv length=0.13796 units=km rho=100.0
+new line.l57 bus1=b55 bus2=b57 geometry=mv length=0.04205 units=km rho=100.0
+new line.l58 bus1=b48 bus2=b58 geometry=mv length=0.36352 units=km rho=100.0
+new line.l59 bus1=b57 bus2=b59 geometry=mv length=0.15242 units=km rho=100.0
+new line.l60 bus1=b55 bus2=b60 geometry=mv length=0.33774 units=km rho=100.0
+new line.l61 bus1=b59 bus2=b61 geometry=mv length=0.10325 units=km rho=100.0
+new line.l62 bus1=b56 bus2=b62 geometry=mv length=0.35853 units=km rho=100.0
+new line.l63 bus1=b62 bus2=b63 geometry=mv length=0.06858 units=km rho=100.0
+new line.l64 bus1=b63 bus2=b64 geometry=mv length=0.07870 units=km rho=100.0
+new line.l65 bus1=b61 bus2=b65 geometry=mv length=0.22641 units=km rho=100.0
+new line.l66 bus1=b64 bus2=b66 geometry=mv length=0.07406 units=km rho=100.0
+new line.l67 bus1=b65 bus2=b67 geometry=mv length=0.11184 units=km rho=100.0
+new line.l68 bus1=b65 bus2=b68 geometry=mv length=0.17379 units=km rho=100.0
+new line.l69 bus1=b68 bus2=b69 geometry=mv length=0.00263 units=km rho=100.0
+new line.l70 bus1=b69 bus2=b70 geometry=mv length=0.04948 units=km rho=100.0
+new line.l71 bus1=b62 bus2=b71 geometry=mv length=0.37255 units=km rho=100.0
+new line.l72 bus1=b69 bus2=b72 geometry=mv length=0.20890 units=km rho=100.0
+new line.l73 bus1=b60 bus2=b73 geometry=mv length=0.49838 units=km rho=100.0
+new line.l74 bus1=b72 bus2=b74 geometry=mv length=0.24606 units=km rho=100.0
+new line.l75 bus1=b73 bus2=b75 geometry=mv length=0.17440 units=km rho=100.0
+new line.l76 bus1=b75 bus2=b76 geometry=mv length=0.03376 units=km rho=100.0
+new line.l77 bus1=b75 bus2=b77 geometry=mv length=0.16352 units=km rho=100.0
+new transformer.t0 phases=3 windings=2 buses=[b64 t0.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld0 bus1=t0.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t1 phases=3 windings=2 buses=[b57 t1.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld1 bus1=t1.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t2 phases=3 windings=2 buses=[b55 t2.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld2 bus1=t2.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t3 phases=3 windings=2 buses=[b66 t3.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld3 bus1=t3.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t4 phases=3 windings=2 buses=[b54 t4.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld4 bus1=t4.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t5 phases=3 windings=2 buses=[b50 t5.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld5 bus1=t5.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t6 phases=3 windings=2 buses=[b24 t6.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld6 bus1=t6.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t7 phases=3 windings=2 buses=[b71 t7.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld7 bus1=t7.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t8 phases=3 windings=2 buses=[b58 t8.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld8 bus1=t8.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t9 phases=3 windings=2 buses=[b35 t9.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld9 bus1=t9.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t10 phases=3 windings=2 buses=[b74 glv.1.2.3.4] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new transformer.t11 phases=3 windings=2 buses=[b74 t11.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[500.0 500.0] %rs=[0.5150 0.5150] xhl=3.8651 %noloadloss=0.1920 %imag=1.0
+new load.ld11 bus1=t11.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t12 phases=3 windings=2 buses=[b77 t12.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld12 bus1=t12.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t13 phases=3 windings=2 buses=[b73 t13.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld13 bus1=t13.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t14 phases=3 windings=2 buses=[b16 t14.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld14 bus1=t14.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t15 phases=3 windings=2 buses=[b21 t15.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld15 bus1=t15.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t16 phases=3 windings=2 buses=[b17 t16.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld16 bus1=t16.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t17 phases=3 windings=2 buses=[b13 t17.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld17 bus1=t17.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t18 phases=3 windings=2 buses=[b14 t18.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld18 bus1=t18.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t19 phases=3 windings=2 buses=[b11 t19.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld19 bus1=t19.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t20 phases=3 windings=2 buses=[b19 t20.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld20 bus1=t20.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t21 phases=3 windings=2 buses=[b72 t21.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld21 bus1=t21.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t22 phases=3 windings=2 buses=[b76 t22.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld22 bus1=t22.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t23 phases=3 windings=2 buses=[b61 t23.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld23 bus1=t23.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t24 phases=3 windings=2 buses=[b68 t24.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld24 bus1=t24.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t25 phases=3 windings=2 buses=[b60 t25.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld25 bus1=t25.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t26 phases=3 windings=2 buses=[b44 t26.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld26 bus1=t26.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t27 phases=3 windings=2 buses=[b51 t27.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld27 bus1=t27.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t28 phases=3 windings=2 buses=[b7 t28.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld28 bus1=t28.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t29 phases=3 windings=2 buses=[b6 t29.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld29 bus1=t29.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t30 phases=3 windings=2 buses=[b26 t30.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld30 bus1=t30.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t31 phases=3 windings=2 buses=[b15 t31.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld31 bus1=t31.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t32 phases=3 windings=2 buses=[b12 t32.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld32 bus1=t32.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t33 phases=3 windings=2 buses=[b4 t33.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld33 bus1=t33.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t34 phases=3 windings=2 buses=[b1 t34.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld34 bus1=t34.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t35 phases=3 windings=2 buses=[b32 t35.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld35 bus1=t35.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t36 phases=3 windings=2 buses=[b30 t36.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld36 bus1=t36.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t37 phases=3 windings=2 buses=[b28 t37.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld37 bus1=t37.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t38 phases=3 windings=2 buses=[b36 t38.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld38 bus1=t38.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t39 phases=3 windings=2 buses=[b43 t39.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld39 bus1=t39.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t40 phases=3 windings=2 buses=[b46 t40.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld40 bus1=t40.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t41 phases=3 windings=2 buses=[b38 t41.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld41 bus1=t41.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t42 phases=3 windings=2 buses=[b49 t42.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld42 bus1=t42.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t43 phases=3 windings=2 buses=[b39 t43.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld43 bus1=t43.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t44 phases=3 windings=2 buses=[b45 t44.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld44 bus1=t44.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t45 phases=3 windings=2 buses=[b70 t45.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld45 bus1=t45.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t46 phases=3 windings=2 buses=[b59 t46.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld46 bus1=t46.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t47 phases=3 windings=2 buses=[b52 t47.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld47 bus1=t47.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t48 phases=3 windings=2 buses=[b33 t48.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld48 bus1=t48.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t49 phases=3 windings=2 buses=[b56 t49.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld49 bus1=t49.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t50 phases=3 windings=2 buses=[b22 t50.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[1000.0 1000.0] %rs=[0.5150 0.5150] xhl=4.3805 %noloadloss=0.1700 %imag=0.7
+new load.ld50 bus1=t50.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t51 phases=3 windings=2 buses=[b23 t51.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld51 bus1=t51.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t52 phases=3 windings=2 buses=[b23 t52.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld52 bus1=t52.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t53 phases=3 windings=2 buses=[b67 t53.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[500.0 500.0] %rs=[0.5150 0.5150] xhl=3.8651 %noloadloss=0.1920 %imag=1.0
+new load.ld53 bus1=t53.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t54 phases=3 windings=2 buses=[b9 t54.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld54 bus1=t54.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t55 phases=3 windings=2 buses=[b40 t55.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[750.0 750.0] %rs=[0.5000 0.5000] xhl=3.8730 %noloadloss=0.1307 %imag=1.0
+new load.ld55 bus1=t55.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t56 phases=3 windings=2 buses=[b18 t56.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[250.0 250.0] %rs=[0.6700 0.6700] xhl=3.7689 %noloadloss=0.2600 %imag=1.2
+new load.ld56 bus1=t56.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t57 phases=3 windings=2 buses=[b20 t57.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[200.0 200.0] %rs=[0.7150 0.7150] xhl=3.7357 %noloadloss=0.2400 %imag=1.6
+new load.ld57 bus1=t57.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new transformer.t58 phases=3 windings=2 buses=[b63 t58.1.2.3] conns=[delta wye] kvs=[11.0 0.415] kvas=[100.0 100.0] %rs=[0.7500 0.7500] xhl=3.7081 %noloadloss=0.2900 %imag=1.6
+new load.ld58 bus1=t58.1.2.3 phases=3 kv=0.415 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new reactor.rgdt phases=1 bus1=glv.4 bus2=glv.0 R=1.0 X=0
+new line.lvg bus1=glv.1.2.3.4 bus2=gar.1.2.3.4 geometry=lv length=0.1500 units=km rho=100.0
+new reactor.rggar phases=1 bus1=gar.4 bus2=gar.0 R=10.0 X=0
+new load.oc1 bus1=glv.1.4 phases=1 kv=0.2396 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new load.oc2 bus1=glv.2.4 phases=1 kv=0.2396 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new load.oc3 bus1=glv.3.4 phases=1 kv=0.2396 kw=1 pf=0.9 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev0 bus1=gar.1.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev1 bus1=gar.2.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev2 bus1=gar.3.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev3 bus1=gar.1.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev4 bus1=gar.2.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev5 bus1=gar.3.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev6 bus1=gar.1.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev7 bus1=gar.2.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev8 bus1=gar.3.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+new load.ev9 bus1=gar.1.4 phases=1 kv=0.2396 kw=0 pf=1 model=1 vminpu=0.7 vmaxpu=1.3
+set voltagebases=[11.0 0.415]
+calcvoltagebases
+set mode=snapshot controlmode=off maxiterations=50
+solve

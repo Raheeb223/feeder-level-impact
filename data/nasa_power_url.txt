@@ -1,0 +1,2 @@
+https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=T2M&community=RE&longitude=90.4125&latitude=23.8103&start=20230101&end=20231231&format=CSV&time-standard=LST
+2026-11-20T14:22:41Z

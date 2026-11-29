@@ -1,0 +1,201 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "osm3s": {
+  "timestamp_osm_base": "2026-11-29T17:43:36Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 12850984782,
+   "lat": 23.6763892,
+   "lon": 90.4459319,
+   "tags": {
+    "building": "industrial",
+    "name": "Shympur_Substation,_DPDC",
+    "operator": "DPDC",
+    "power": "substation",
+    "substation": "minor_distribution",
+    "voltage": "138000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 147998642,
+   "center": {
+    "lat": 23.6810929,
+    "lon": 90.4278918
+   },
+   "tags": {
+    "name": "Hasnabad",
+    "operator": "Power Grid Company of Bangladesh Limited (PGCB)",
+    "power": "substation",
+    "voltage": "230000;132000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 147998688,
+   "center": {
+    "lat": 23.6788945,
+    "lon": 90.5329095
+   },
+   "tags": {
+    "barrier": "fence",
+    "power": "substation",
+    "voltage": "230000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 147998698,
+   "center": {
+    "lat": 23.6824018,
+    "lon": 90.5260995
+   },
+   "tags": {
+    "building": "yes",
+    "power": "substation"
+   }
+  },
+  {
+   "type": "way",
+   "id": 147998706,
+   "center": {
+    "lat": 23.6849847,
+    "lon": 90.5177955
+   },
+   "tags": {
+    "name": "Siddhirganj",
+    "power": "substation",
+    "voltage": "230000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 148002192,
+   "center": {
+    "lat": 23.6835182,
+    "lon": 90.5325825
+   },
+   "tags": {
+    "name": "Haripur",
+    "power": "substation",
+    "voltage": "230000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 148114253,
+   "center": {
+    "lat": 23.6598921,
+    "lon": 90.4867913
+   },
+   "tags": {
+    "operator": "Matuail Substation, DPDC \u09ae\u09be\u09a4\u09c1\u09af\u09bc\u09be\u0987\u09b2 \u09b8\u09be\u09ac\u09b8\u09cd\u099f\u09c7\u09b6\u09a8, \u09a1\u09bf\u09aa\u09bf\u09a1\u09bf\u09b8\u09bf",
+    "power": "substation",
+    "substation": "Matuail_Substation,_DPDC_\u09ae\u09be\u09a4\u09c1\u09af\u09bc\u09be\u0987\u09b2_\u09b8\u09be\u09ac\u09b8\u09cd\u099f\u09c7\u09b6\u09a8,_\u09a1\u09bf\u09aa\u09bf\u09a1\u09bf\u09b8\u09bf"
+   }
+  },
+  {
+   "type": "way",
+   "id": 316539653,
+   "center": {
+    "lat": 23.6763396,
+    "lon": 90.4460579
+   },
+   "tags": {
+    "name": "Shympur_Substation,_DPDC",
+    "power": "substation",
+    "substation": "shympur_substation,_dpdc_\u09b6\u09cd\u09af\u09be\u09ae\u09aa\u09c1\u09b0_\u09ac\u09c8\u09a6\u09cd\u09af\u09c1\u09a4\u09bf\u0995_\u0989\u09aa\u0995\u09c7\u09a8\u09cd\u09a6\u09cd\u09b0,_\u09a1\u09bf\u09aa\u09bf\u09a1\u09bf\u09b8\u09bf",
+    "voltage": "132000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 510184068,
+   "center": {
+    "lat": 23.6321551,
+    "lon": 90.5120422
+   },
+   "tags": {
+    "power": "substation",
+    "substation": "Kellarpool_Electric_Station_\u0995\u09bf\u09b2\u09cd\u09b2\u09be\u09b0\u09aa\u09c1\u09b2_\u09ac\u09bf\u09a6\u09cd\u09af\u09c1\u09ce_\u0995\u09c7\u09a8\u09cd\u09a6\u09cd\u09b0"
+   }
+  },
+  {
+   "type": "way",
+   "id": 937031052,
+   "center": {
+    "lat": 23.6821186,
+    "lon": 90.5242632
+   },
+   "tags": {
+    "power": "substation"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1042509090,
+   "center": {
+    "lat": 23.6349095,
+    "lon": 90.4551628
+   },
+   "tags": {
+    "power": "substation"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1042509091,
+   "center": {
+    "lat": 23.6014022,
+    "lon": 90.4944893
+   },
+   "tags": {
+    "name": "Shitalakkha Substation, DPDC",
+    "power": "substation"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1098311080,
+   "center": {
+    "lat": 23.6820044,
+    "lon": 90.5262417
+   },
+   "tags": {
+    "power": "substation",
+    "voltage": "230000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1422101066,
+   "center": {
+    "lat": 23.6337252,
+    "lon": 90.4765503
+   },
+   "tags": {
+    "name": "\u09ab\u09a4\u09c1\u09b2\u09cd\u09b2\u09be \u09ac\u09c8\u09a6\u09cd\u09af\u09c1\u09a4\u09bf\u0995 \u0989\u09aa\u0995\u09c7\u09a8\u09cd\u09a6\u09cd\u09b0",
+    "name:en": "Fatulla Substation",
+    "operator": "DPDC",
+    "power": "substation",
+    "substation": "yes",
+    "voltage": "132000;33000;11000"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1459132332,
+   "center": {
+    "lat": 23.6270326,
+    "lon": 90.5070462
+   },
+   "tags": {
+    "power": "substation"
+   }
+  }
+ ]
+}

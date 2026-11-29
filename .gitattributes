@@ -1,0 +1,8 @@
+* text=auto
+*.m    text diff=matlab
+*.py   text diff=python
+*.csv  text
+*.slx  binary
+*.mat  binary
+*.png  binary
+*.pdf  binary

@@ -1,0 +1,3 @@
+# Raw data downloads (UTC). NASA POWER via curl, UCI zip via curl, both on 2026-11-20.
+2026-11-20T14:22:41Z  https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=T2M&community=RE&longitude=90.4125&latitude=23.8103&start=20230101&end=20231231&format=CSV&time-standard=LST
+2026-11-20 (local 20:24 +06)  https://archive.ics.uci.edu/static/public/1175/pgcb+hourly+generation+dataset+(bangladesh).zip

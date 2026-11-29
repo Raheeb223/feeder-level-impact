@@ -1,0 +1,122 @@
+# Feeder-level impact of easy-bike (E3W) charging in Bangladesh
+
+Simulation framework for studying how battery-rickshaw ("easy-bike", electric three-wheeler, E3W)
+charging affects a Bangladesh 11 kV distribution feeder. The main case is a 10-vehicle charging garage
+on a GIS-parameterised DPDC feeder. The framework covers voltage, losses, phase imbalance and neutral
+current, distribution-transformer ageing (IEEE C57.91 / C57.110) and harmonics (IEEE 519-2022,
+IEC 61000-3-2). It also includes physics-informed machine learning for forecasting and charging control.
+
+> **Status:** under active development (v2). The v1 benchmark pipeline (IEEE 33/69-bus feeders,
+> national fleet) is complete and reproducible. The v2 modules (DPDC feeder, 10-vehicle garage,
+> machine learning) are being added. See [Status](#status).
+
+## Research question
+
+Can physics-informed machine learning improve the charging coordination of a 10-vehicle E3W garage on
+a Bangladesh 11 kV feeder? The aim is to reduce voltage deviation, losses, transformer ageing and
+harmonic impact without compromising each vehicle's charging requirement.
+
+## Framework
+
+```
+DPDC GIS + DPDC reports + OSM ──► feeder reconstruction ──► OpenDSS model (11 kV + 4-wire LV)
+PGCB 2023 demand, Dhaka temperature ─────────────────────────────┘          │
+10-vehicle garage model (48/60 V, lead-acid / Li-ion, taper, SOH) ──► ML forecasts ──► charging optimisation
+Simscape Electrical charger models (diode-bridge, PFC) ──► harmonic spectra ─┐                    │
+                                                    power flow ◄────────────┴────────────────────┘
+                                                        │
+                       IEEE C57.91 / C57.110 thermal ageing, IEEE 519 / IEC 61000-3-2 assessment
+```
+
+## What is real, what is modelled
+
+| Quantity | Origin |
+|---|---|
+| Distribution-transformer ratings, %Z, losses, vector group, location, feeder membership | DPDC public GIS (published) |
+| Feeder annual import and sales energy, substation transformer ratings, system power factor | DPDC Executive Summary, Oct 2023 (published) |
+| Substation location | OpenStreetMap |
+| Feeder connectivity | **Reconstructed**: minimum spanning tree over the GIS pole coordinates (the public data carry no line connectivity) |
+| Conductor type, pole-top geometry, earthing, LV route length | **Assumed** (informed by DPDC tenders and manufacturer datasheets), varied in the sensitivity analysis |
+| Vehicle behaviour, battery state of health | **Assumed** distributions from published field reports; simulated |
+| Charger harmonic spectra | **Simulated** (Simscape Electrical); model predictions, not measurements |
+| Road test | **Measured**, one vehicle only |
+
+The feeder is described as *GIS-parameterised*, not as an exact replica of the DPDC network. All
+machine-learning results are based on simulated training data and are not experimentally validated.
+
+## Repository structure
+
+```
+run_all.m                     v1 benchmark pipeline (MATLAB)
+code/
+  download_dpdc.py            DPDC public GIS layers  -> data/raw_dpdc/
+  download_osm.py             OpenStreetMap substations -> data/raw_osm/
+  feeder_reconstruct.py       feeder selection and topology reconstruction -> data/feeder/
+  params_v2.py                every v2 parameter with value, unit, status (GIS/Published/Assumption) and source
+  feeder_dss.py               OpenDSS model (3-wire 11 kV, Dyn11 DTs, explicit 4-wire LV with neutral)
+  feeder_calibrate.py         load calibration to the published feeder energy, base case
+  garage_pcc.py               short-circuit data at the garage (input to the Simscape model)
+  simulink/                   Simscape Electrical charger-cluster models (builder scripts and .slx files)
+  *.m                         v1 Monte Carlo, strategies, thermal and harmonic models, IEEE 33/69 benchmarks
+data/
+  feeder/                     reconstructed feeder (buses, lines, transformers, selection table)
+  raw_osm/                    OpenStreetMap substation extract
+  base_profile_2023.csv       PGCB hourly national demand 2023 (365 x 24, MW)
+  dhaka_temp.csv              hourly ambient temperature, Dhaka 2023 (NASA POWER)
+  field_test_normal.csv       single-vehicle road test (measured current)
+```
+
+## Requirements
+
+* MATLAB R2023a or newer with Simulink, Simscape, Simscape Electrical, Optimization Toolbox,
+  Statistics and Machine Learning Toolbox (Parallel Computing Toolbox optional)
+* Python 3.10 with the packages in `requirements.txt` (OpenDSS via `opendssdirect.py`)
+
+```
+python -m pip install -r requirements.txt
+```
+
+## Reproducing
+
+```
+python code/download_dpdc.py .          # public DPDC GIS layers (about 170 MB)
+python code/download_osm.py .
+python code/feeder_reconstruct.py .
+python code/feeder_calibrate.py
+python code/garage_pcc.py
+matlab -batch "run_all"                 # v1 benchmark pipeline
+```
+
+The Simulink models are in `code/simulink/models/` and can be opened directly in MATLAB.
+
+## Data sources
+
+* DPDC GIS layers, shared publicly on ArcGIS Online:
+  * [Distribution transformers](https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/DistributionTransformer_Alif_gdb/FeatureServer/0)
+  * [Feeder-wise poles](https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/FeederWisePole_Local_Table/FeatureServer/0)
+  * [Feeder-wise cable length](https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/DPDC_FeederWiseCableLength_AGOL/FeatureServer/0)
+* DPDC monthly Executive Summary, October 2023: [dpdc.org.bd/list/exesummary](https://dpdc.org.bd/list/exesummary/Executive_summary_October%202023.pdf)
+* OpenStreetMap substations through the [Overpass API](https://overpass-api.de/), © OpenStreetMap contributors, ODbL 1.0
+* PGCB hourly generation and demand (2023 used): [UCI Machine Learning Repository, dataset 1175](https://archive.ics.uci.edu/dataset/1175/pgcb+hourly+generation+dataset+(bangladesh))
+* NASA POWER hourly 2 m temperature, Dhaka, 2023: [power.larc.nasa.gov](https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=T2M&community=RE&longitude=90.4125&latitude=23.8103&start=20230101&end=20231231&format=CSV&time-standard=LST)
+* Conductor data: APAR Industries catalogues ([ACSR, BS 215-2](https://apar.com/wp-content/uploads/2021/02/1.-ACSR.pdf), [AAC, BS 215-1](https://apar.com/wp-content/uploads/2021/02/6.-AAC.pdf))
+
+Third-party data remain the property of their providers. Only small derived files are stored here;
+raw layers are downloaded by the scripts.
+
+## Status
+
+| Module | State |
+|---|---|
+| v1 benchmark (IEEE 33/69-bus, national fleet, Simscape PQ, C57.91/C57.110, Monte Carlo, Sobol) | complete |
+| DPDC feeder download, selection, reconstruction, OpenDSS model, energy calibration | complete |
+| 10-vehicle garage model, Simscape garage circuit on the DPDC transformer | in progress |
+| ML forecasting, surrogate, ML-assisted charging optimisation | in progress |
+
+## Author
+
+Raheeb Sadman, Department of Electrical and Electronic Engineering, BRAC University, Dhaka, Bangladesh.
+
+## Licence
+
+Code: MIT (see `LICENSE`). Data: see "Data sources".

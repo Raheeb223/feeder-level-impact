@@ -1,0 +1,5 @@
+2026-11-29  https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/DistributionTransformer_Alif_gdb/FeatureServer/0  count=22438  downloaded=22438
+2026-11-29  https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/DPDC_FeederWiseCableLength_AGOL/FeatureServer/0  count=1444  downloaded=1444
+2026-11-29  https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/FeederWiseData/FeatureServer/0  count=781  downloaded=781
+2026-11-29  https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/FeederWisePole_Local_Table/FeatureServer/0  count=119185  downloaded=119185
+2026-11-29  https://services9.arcgis.com/JrBT6JVVu83wFjjB/arcgis/rest/services/DPDC_FeederPoly_Algorithm_Final_gdb/FeatureServer/0  count=712  downloaded=712

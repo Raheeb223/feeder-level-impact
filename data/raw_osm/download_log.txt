@@ -1,0 +1,1 @@
+2026-11-29  https://overpass-api.de/api/interpreter  query=[out:json][timeout:90];(nwr["power"="substation"](23.60,90.42,23.72,90.56););out center tags;  elements=15
