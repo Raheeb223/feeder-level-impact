@@ -6,9 +6,9 @@ on a GIS-parameterised DPDC feeder. The framework covers voltage, losses, phase 
 current, distribution-transformer ageing (IEEE C57.91 / C57.110) and harmonics (IEEE 519-2022,
 IEC 61000-3-2). It also includes physics-informed machine learning for forecasting and charging control.
 
-> **Status:** under active development (v2). The v1 benchmark pipeline (IEEE 33/69-bus feeders,
-> national fleet) is complete and reproducible. The v2 modules (DPDC feeder, 10-vehicle garage,
-> machine learning) are being added. See [Status](#status).
+> **Status:** the v2 pipeline (DPDC feeder, 10-vehicle garage, Simscape chargers, machine learning,
+> one-year evaluation of nine charging strategies) is complete and reproducible. The v1 benchmark
+> pipeline (IEEE 33/69-bus feeders, national fleet) is kept for reference. See [Status](#status).
 
 ## Research question
 
@@ -36,7 +36,7 @@ Simscape Electrical charger models (diode-bridge, PFC) ──► harmonic spectr
 | Feeder annual import and sales energy, substation transformer ratings, system power factor | DPDC Executive Summary, Oct 2023 (published) |
 | Substation location | OpenStreetMap |
 | Feeder connectivity | **Reconstructed**: minimum spanning tree over the GIS pole coordinates (the public data carry no line connectivity) |
-| Conductor type, pole-top geometry, earthing, LV route length | **Assumed** (informed by DPDC tenders and manufacturer datasheets), varied in the sensitivity analysis |
+| Conductor type, pole-top geometry, earthing, LV route length | **Assumed** (conductor data from manufacturer datasheets), varied in the sensitivity analysis |
 | Vehicle behaviour, battery state of health | **Assumed** distributions from published field reports; simulated |
 | Charger harmonic spectra | **Simulated** (Simscape Electrical); model predictions, not measurements |
 | Road test | **Measured**, one vehicle only |
@@ -56,6 +56,14 @@ code/
   feeder_dss.py               OpenDSS model (3-wire 11 kV, Dyn11 DTs, explicit 4-wire LV with neutral)
   feeder_calibrate.py         load calibration to the published feeder energy, base case
   garage_pcc.py               short-circuit data at the garage (input to the Simscape model)
+  garage_model.py             10-vehicle garage: vehicles, behaviour, battery physics, LP/MPC scheduler
+  harmonics_v2.py             harmonic superposition of Simscape spectra, IEEE 519 statistics
+  thermal.py                  IEEE C57.91 / C57.110 hot-spot and ageing (Python port, verified)
+  evaluate_v2.py              one-year evaluation of a strategy (power flow, PQ, thermal)
+  run_v2.py                   all cases in parallel -> results/v2/runs/
+  ml_forecast.py              Task A: energy and plug-out forecasts (baselines, ML, PI-XGBoost, quantiles)
+  ml_surrogate.py             Task B: surrogate of the evaluation chain
+  macros_v2.py, figures_v2.py numbers, tables and figures of the paper, generated from the result files
   simulink/                   Simscape Electrical charger-cluster models (builder scripts and .slx files)
   *.m                         v1 Monte Carlo, strategies, thermal and harmonic models, IEEE 33/69 benchmarks
 data/
@@ -84,10 +92,20 @@ python code/download_osm.py .
 python code/feeder_reconstruct.py .
 python code/feeder_calibrate.py
 python code/garage_pcc.py
-matlab -batch "run_all"                 # v1 benchmark pipeline
+matlab -batch "cd code/simulink; run_pq_v2"   # Simscape garage, single-charger and sweep models
+python code/ml_forecast.py              # Task A
+python code/run_v2.py                   # all one-year cases (parallel; several hours on 10 cores)
+python code/ml_surrogate.py             # Task B
+python code/macros_v2.py                # numbers and tables
+python code/figures_v2.py feeder framework garage ml spectra profiles strategies pq thermal pareto sens convergence
 ```
 
-The Simulink models are in `code/simulink/models/` and can be opened directly in MATLAB.
+The spread between equally good LP schedules is computed from a second set of runs with another sufficient
+penalty: set the environment variable `LP_M=1e3`, run `code/run_v2.py`, rename `results/v2/runs` to
+`results/v2/runs_M1e3_old`, then run again with the default. Without it, this check is skipped. The penalty
+1e3 is too small for valley filling with a preloaded transformer, so it is used for this check only.
+
+The Simulink models are in `code/simulink/models_v2/` and open directly in MATLAB R2023a or newer.
 
 ## Data sources
 
@@ -110,8 +128,9 @@ raw layers are downloaded by the scripts.
 |---|---|
 | v1 benchmark (IEEE 33/69-bus, national fleet, Simscape PQ, C57.91/C57.110, Monte Carlo, Sobol) | complete |
 | DPDC feeder download, selection, reconstruction, OpenDSS model, energy calibration | complete |
-| 10-vehicle garage model, Simscape garage circuit on the DPDC transformer | in progress |
-| ML forecasting, surrogate, ML-assisted charging optimisation | in progress |
+| 10-vehicle garage model, Simscape garage circuit on the DPDC transformer | complete |
+| ML forecasting, ML-assisted charging optimisation (simulated data only) | complete |
+| Full-year runs (229), replicates, surrogate | complete; results are regenerated by the scripts, not stored here |
 
 ## Author
 

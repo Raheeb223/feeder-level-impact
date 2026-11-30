@@ -62,7 +62,9 @@ class Feeder:
         p = self.p
         rf = p["route_factor"]
         Tc = p["T_cond"]; a = p["alpha_al"]
-        R_dog = p["dog_R20"] * (1 + a * (Tc - 20)); R_wasp = p["wasp_R20"] * (1 + a * (Tc - 20))
+        mv = p.get("mv_conductor", "dog")                      # 'dog' (base) or 'wolf' (sensitivity)
+        R_dog = p[f"{mv}_R20"] * (1 + a * (Tc - 20)); R_wasp = p["wasp_R20"] * (1 + a * (Tc - 20))
+        d_mv = p[f"{mv}_d_mm"]
         V11 = p["V_LL_mv"]; Vlv = p["V_LL_lv"]
         # Thevenin at 11 kV: 33 kV network + one 33/11 kV transformer (per-unit on 100 MVA)
         z_net = 100.0 / p["Ssc33_MVA"]; z_tr = p["Z_sub_pct"] / 100 * 100.0 / p["S_sub_MVA"]
@@ -71,7 +73,7 @@ class Feeder:
         c = ["clear", "set DefaultBaseFrequency=50",
              f"new circuit.jalkuri basekv={V11} pu={p['Vsub_pu']} phases=3 bus1=b0 MVAsc3={self.Ssc11_MVA:.3f} "
              f"MVAsc1={self.Ssc11_MVA:.3f} x1r1={xr} x0r0={xr}",
-             f"new wiredata.dog Rdc={R_dog:.5f} Rac={R_dog:.5f} Runits=km diam={p['dog_d_mm']} radunits=mm normamps={p['dog_amp']}",
+             f"new wiredata.dog Rdc={R_dog:.5f} Rac={R_dog:.5f} Runits=km diam={d_mv} radunits=mm normamps={p['dog_amp']}",
              f"new wiredata.wasp Rdc={R_wasp:.5f} Rac={R_wasp:.5f} Runits=km diam={p['wasp_d_mm']} radunits=mm normamps=249",
              f"new linegeometry.mv nconds=3 nphases=3 reduce=no units=m",
              ]

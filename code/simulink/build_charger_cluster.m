@@ -42,7 +42,7 @@ set_param(pg, 'SimulationMode', 'Discrete', 'SampleTime', num2str(cfg.Ts), ...
 
 % ---- MV source --------------------------------------------------------------
 src = add_block('sps_lib/Sources/Three-Phase Source', [mdl '/Grid11kV'], 'Position', [40 120 100 200]);
-set_param(src, 'Voltage', '11e3', 'Frequency', '50', 'InternalConnection', 'Yg', ...
+set_param(src, 'Voltage', num2str(11e3*getf(cfg, 'Vsrc_pu', 1)), 'Frequency', '50', 'InternalConnection', 'Yg', ...
     'NonIdealSource', 'on', 'SpecifyImpedance', 'on', ...
     'ShortCircuitLevel', num2str(cfg.Ssc), 'BaseVoltage', '11e3', 'XRratio', num2str(cfg.XR));
 
@@ -52,7 +52,8 @@ tr = add_block('sps_lib/Power Grid Elements/Three-Phase Transformer (Two Winding
 set_param(tr, 'Winding1Connection', 'Delta (D11)', 'Winding2Connection', 'Yn', ...
     'NominalPower', sprintf('[%g 50]', cfg.Str), ...
     'Winding1', sprintf('[11e3 %g %g]', cfg.trR, cfg.trX), ...
-    'Winding2', sprintf('[415 %g %g]', cfg.trR, cfg.trX), 'Rm', '500', 'Lm', '500');
+    'Winding2', sprintf('[415 %g %g]', cfg.trR, cfg.trX), 'Rm', num2str(getf(cfg, 'trRm', 500)), ...
+    'Lm', num2str(getf(cfg, 'trLm', 500)));
 P = @(b) get_param(b, 'PortHandles');
 for k = 1:3, al(mdl, P(src).RConn(k), P(tr).LConn(k)); end
 gnd = add_block('sps_lib/Utilities/Ground', [mdl '/GndTr'], 'Position', [300 230 320 250]);
@@ -123,6 +124,7 @@ info.phase = zeros(N,1); info.E = zeros(N,1); info.Vclass = zeros(N,1);
 info.Pdc = zeros(N,1); info.V2 = zeros(N,1);
 for i = 1:N
     kph = mod(i-1, 3) + 1;
+    if isfield(cfg, 'veh'), kph = cfg.veh.phase(i); end
     info.phase(i) = kph;
     x0 = 940 + 420*floor((i-1)/10); y0 = 60 + 240*mod(i-1, 10);
     isHigh = rs.rand() < cfg.share60V;                      % 60 V vs 48 V pack
@@ -131,8 +133,13 @@ for i = 1:N
     info.E(i) = ncell * (cfg.EcellMin + (cfg.EcellMax - cfg.EcellMin)*rs.rand());
     if type == 'A', pr0 = cfg.chA; else, pr0 = cfg.chB; end
     info.Pdc(i) = pr0.PdcMin + (pr0.PdcMax - pr0.PdcMin)*rs.rand();
+    if isfield(cfg, 'veh')                                  % v2: explicit garage vehicles
+        info.Vclass(i) = cfg.veh.V(i); ncell = info.Vclass(i)/2;
+        info.E(i) = cfg.veh.E(i); info.Pdc(i) = cfg.veh.Pdc(i);
+    end
     pre = sprintf('%s/Ch%02d_', mdl, i);
     tyi = type;
+    if isfield(cfg, 'veh'), tyi = cfg.veh.type(i); end
     % charger 1 stays type A (its input current is logged)
     if type == 'A' && i > 1 && isfield(ext, 'mixC') && rs2.rand() < ext.mixC, tyi = 'C'; end
     info.tyi(i,1) = tyi;
@@ -280,6 +287,7 @@ for i = 1:N
     end
 end
 info.N = N; info.type = type;
+info.trRm = getf(cfg, 'trRm', 500); info.trLm = getf(cfg, 'trLm', 500);
 if ~isfield(info, 'tyi'), info.tyi = repmat(type, N, 1); end
 if nargin >= 4 && ~isempty(saveName)
     save_system(mdl, saveName);
@@ -313,6 +321,11 @@ al(mdl, P(br).RConn(1), P(cc).LConn(1));
 al(mdl, P(cc).RConn(1), P(br).RConn(2));
 al(mdl, P(br).RConn(1), P(rl).LConn(1));
 al(mdl, P(rl).RConn(1), P(br).RConn(2));
+end
+
+function v = getf(s, f, d)
+%GETF  Field f of struct s, or default d.
+if isfield(s, f), v = s.(f); else, v = d; end
 end
 
 function al(mdl, a, b)

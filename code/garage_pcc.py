@@ -47,6 +47,18 @@ def main(root=ROOT, **ov):
                lv_len_m=Lkm * 1e3, lv_branch_R_ohm=z_br.real, lv_branch_L_H=z_br.imag / (2 * math.pi * 50),
                lv_z1_ohm_km=[zs[1, 1].real, zs[1, 1].imag], lv_z0_ohm_km=[zs[0, 0].real, zs[0, 0].imag],
                Isc_pcc_A=Isc_pcc, z_pcc_ohm=[z_pcc.real, z_pcc.imag])
+    # night-time load of the garage DT's other customers (input to the Simscape garage model):
+    # calibrated mean feeder load x kVA share x mean normalised demand 22:00-06:00 (2023)
+    cal = json.load(open(os.path.join(root, "results", "v2", "feeder_calibration.json")))
+    D = np.loadtxt(os.path.join(root, "data", "base_profile_2023.csv"), delimiter=",")
+    Dn = D / D.mean()
+    night = np.r_[22, 23, 0, 1, 2, 3, 4, 5]
+    res["Pbase_night_kW"] = cal["P_mean_load_kw"] * F.share[F.ig] * Dn[:, night].mean()
+    res["pf_base"] = PV.v("pf_load")
+    # night-time voltage at the garage DT 11 kV terminal (base load, no garage) -> Simscape source voltage
+    F.set_base(cal["P_mean_load_kw"])
+    o = F.solve_step(float(Dn[:, night].mean()), np.zeros(F.n_ev), np.ones(F.n_ev))
+    res["Vhv_night_pu"] = float(o["Vmv_gdt"]); res["Vgar_night_V"] = float(np.mean(o["Vgar_pn"]))
     out = os.path.join(root, "results", "v2"); os.makedirs(out, exist_ok=True)
     json.dump(res, open(os.path.join(out, "garage_pcc.json"), "w"), indent=1)
     print(json.dumps(res, indent=1))

@@ -12,7 +12,7 @@ try, ich = sl(get('ich1')); catch, ich = zeros(nwin, 1); end   % no charger 1 (N
 H = 50;                                   % up to 50th harmonic
 spec = @(x) local_spectrum(x, nwin, cfg.f, Ts, H);
 [Ig, Igph] = spec(ig); [Vl, Vlph] = spec(vl); [It, Itph] = spec(it); In = spec(in); [Ich, Ichph] = spec(ich);
-M.Itph = Itph; M.Ichph = Ichph;
+M.Itph = Itph; M.Ichph = Ichph; M.Vlph1 = Vlph(1,:);
 M.h = (1:H)';
 M.Ig = Ig; M.Vl = Vl; M.It = It; M.In = In; M.Ich = Ich;   % amplitude (peak) per harmonic
 thd = @(A) sqrt(sum(A(2:end,:).^2, 1)) ./ A(1,:);
@@ -38,21 +38,18 @@ M.In_over_Iph = M.Ineutral_rms / mean(M.Irms_phase);
 M.In_triplen_share = sqrt(sum(In([3 9 15 21 27 33 39 45]).^2)) / sqrt(sum(In.^2));
 M.Ich1_rms = rms(ich);
 % charger efficiency (grid -> battery EMF), charger A: from logged DC currents
-if info.type == 'A'
-    Pbat = 0;
-    for i = 1:info.N
-        if isfield(info, 'tyi') && info.tyi(i) ~= 'A'
-            Pbat = Pbat + info.Pdc(i);            % type-C charger: DC power as sized
-            continue
-        end
-        idc = sl(get(sprintf('idc%02d', i)));
+Pbat = 0;
+for i = 1:info.N
+    tyi = info.type; if isfield(info, 'tyi'), tyi = info.tyi(i); end
+    if tyi == 'A'
         % power at the battery terminals = EMF power + internal-resistance loss
+        idc = sl(get(sprintf('idc%02d', i)));
         Pbat = Pbat + info.E(i) * mean(idc) + cfg.chA.Rint * mean(idc.^2);
+    else
+        Pbat = Pbat + info.Pdc(i);       % PFC (averaged, P_out imposed) or type C: DC power as set
     end
-    M.Pbat_kW = Pbat/1e3;
-else
-    M.Pbat_kW = sum(info.Pdc)/1e3;          % averaged PFC model: P_out imposed
 end
+M.Pbat_kW = Pbat/1e3;
 M.eta = M.Pbat_kW / M.Pgarage_kW;
 % IEEE 519-2022 evaluation at the PCC (garage service point)
 Zsrc = (415^2/cfg.Ssc) * (1 + 1j*cfg.XR)/sqrt(1 + cfg.XR^2);
