@@ -125,7 +125,9 @@ class Vehicle:
     def eta_ch(self, soc):
         if self.charger == "A":
             tp = TAPER[60 if self.V >= 54 else 48]
-            return np.interp(self.ecell(np.clip(soc, 0, 1)), tp["E"], tp["eta"])
+            e = np.interp(self.ecell(np.clip(soc, 0, 1)), tp["E"], tp["eta"])
+            # sensitivity: losses of conventional iron-core chargers (key absent by default)
+            return e * PV.v("etaA_max") / max(tp["eta"]) if "etaA_max" in PV.PAR else e
         return PV.v("etaCh_B") + 0 * np.asarray(soc, float)
 
     def pgrid_max(self, soc):
@@ -206,6 +208,12 @@ def behaviour(veh, nDays, g=0):
         for d in range(nDays):
             e = rho * e + np.sqrt(1 - rho ** 2) * rs.normal(0, sw)
             dod[i, d] = np.clip(v.mu_dod + e, m_lo, m_hi)
+    # behaviour-shift tests only (shift_cases.py; the keys are absent from the default parameter set)
+    if "regime" in PV.PAR:                    # (day, plug-in shift h, plug-out shift h) from that day on
+        d0, da, dd = PV.v("regime")
+        arr[:, d0:] = np.clip(arr[:, d0:] + da, a_lo, a_hi); dep[:, d0:] = np.clip(dep[:, d0:] + dd, d_lo - 2, d_hi)
+    if "rest_dow" in PV.PAR:                  # (day of week, Monday = 0; DoD) weekly rest day
+        wd, x = PV.v("rest_dow"); dod[:, (np.arange(nDays) + 6) % 7 == wd] = x
     dep = np.maximum(dep, arr + 3.0)          # at least 3 h connected
     z = rs.normal(0, 1, (n, nDays))            # SOC-estimate noise (standardised)
     u = rs.uniform(0, 1, (n, nDays))           # RAND strategy draws

@@ -75,6 +75,36 @@ def jobs(groups):
         for g in range(201, 211):
             for s in ("NOEV", "UNC", "TOU", "TA", "HIST", "ML", "ORACLE"):
                 J.append(dict(name=f"rep_g{g}_{s}", kw=dict(g=g), strategy=s))
+    if "replicate2" in groups:
+        for g in range(211, 226):
+            for s in ("UNC", "TOU", "TA", "HIST", "ML", "ORACLE"):
+                J.append(dict(name=f"rep_g{g}_{s}", kw=dict(g=g), strategy=s))
+    if "diverse" in groups:
+        # garages of different size, chemistry mix and phase allocation
+        for g in range(301, 313):
+            rs = np.random.default_rng([11, g]); n = int(rs.integers(5, 21)); nli = int(rs.binomial(n, rs.uniform(0, 1)))
+            ph = [int(x) for x in rs.integers(1, 4, n)]
+            for s in ("UNC", "TA", "HIST", "ML"):
+                J.append(dict(name=f"div_g{g}_{s}", kw=dict(g=g, n=n, n_li=nli, phases=ph), strategy=s))
+    if "shift" in groups:
+        from shift_cases import SHIFTS
+        for tag, pv in SHIFTS.items():
+            for g in range(401, 405):
+                for s in ("UNC", "TA", "HIST", "ML", "MLDR"):
+                    J.append(dict(name=f"shift_{tag}_g{g}_{s}", kw=dict(g=g), strategy=s, pv=pv))
+    if "eff" in groups:
+        # charger-A efficiency with the maximum of 0.80 reported for conventional easy-bike chargers (Salim 2016)
+        for case, kw in (("MIX", {}), ("A", dict(n_li=0, charger="A"))):
+            for s in ("UNC", "TOU", "TA", "HIST", "ML", "ORACLE"):
+                J.append(dict(name=f"eff80{case}_{s}", kw=kw, strategy=s, pv=dict(etaA_max=0.80)))
+    if "ensemble" in groups:
+        for i, kw in enumerate(json.load(open(os.path.join(ROOT, "data", "ensemble", "ensemble.json")))):
+            for s in ("NOEV", "UNC", "ML"):
+                J.append(dict(name=f"ens{i:02d}_{s}", kw=kw, strategy=s))
+    if "feeders" in groups:
+        for fid, kw in json.load(open(os.path.join(ROOT, "data", "feeders", "feeders.json"))).items():
+            for s in ("NOEV", "UNC", "TA", "ML"):
+                J.append(dict(name=f"fdr{fid}_{s}", kw=kw, strategy=s))
     if "taskB" in groups:
         rs = np.random.default_rng(7)
         for g in range(101, 121):
@@ -96,28 +126,44 @@ def work(job):
         if not hasattr(PV, "_dep_naive_default"):
             PV._dep_naive_default = PV.PAR["dep_naive"].value
         PV.PAR["dep_naive"].value = job.get("dep_naive", PV._dep_naive_default)
+        # behaviour-shift overrides: restore every default first, then apply this job's own
+        if not hasattr(PV, "_base"):
+            PV._base = {k: p.value for k, p in PV.PAR.items()}
+            PV._base["dep_naive"] = PV._dep_naive_default
+        for k in [k for k in PV.PAR if k not in PV._base]:
+            del PV.PAR[k]
+        for k, val in PV._base.items():
+            PV.PAR[k].value = val
+        PV.PAR["dep_naive"].value = job.get("dep_naive", PV._dep_naive_default)
+        for k, val in job.get("pv", {}).items():
+            if k in PV.PAR:
+                PV.PAR[k].value = val
+            else:
+                PV.add(k, val, "-", "Assumption")
         from evaluate_v2 import Evaluator, summarise
         t0 = time.time()
         ev = Evaluator(**job["kw"])
         fc = None
-        if job["strategy"] in ("ML", "HIST"):
+        if job["strategy"] in ("ML", "MLDR", "HIST"):
             from ml_forecast import forecasts_for, hist_forecasts_for
             kw = job["kw"]
-            fn = forecasts_for if job["strategy"] == "ML" else hist_forecasts_for
+            fn = hist_forecasts_for if job["strategy"] == "HIST" else forecasts_for
             fc = fn(g=kw.get("g", 0), n=kw.get("n"), n_li=kw.get("n_li"), qE=job.get("qE"), qD=job.get("qD"),
-                    charger=kw.get("charger", "native"))
-        rec, prof = ev.run(job["strategy"], forecast=fc)
+                    charger=kw.get("charger", "native"),
+                    **(dict(models="taskA_models_DR.pkl") if job["strategy"] == "MLDR" else {}))
+        rec, prof = ev.run("ML" if job["strategy"] == "MLDR" else job["strategy"], forecast=fc)
         days = list(range(len(rec)))
         pq = ev.pq_year(prof, days) if job["strategy"] != "NOEV" else {}
         s = summarise(rec, pq)
-        s.update(name=job["name"], strategy=job["strategy"], kw={k: (list(map(int, v)) if isinstance(v, (list, np.ndarray)) else v)
+        s.update(name=job["name"], strategy=job["strategy"], kw={k: (list(map(int, v)) if k == "phases" else v)
                                                               for k, v in job["kw"].items()},
                  runtime_s=time.time() - t0, n_veh=ev.n, garage_dt=ev.F.dts[ev.F.ig]["name"],
                  n_A=sum(v.charger == "A" for v in ev.veh), n_B=sum(v.charger == "B" for v in ev.veh),
                  other_scale=ev.other_scale, P_mean=ev.P_mean, qE=job.get("qE"), qD=job.get("qD"), dep_naive=job.get("dep_naive"))
         with open(os.path.join(RUNS, job["name"] + "_days.csv"), "w", newline="") as f:
             w = csv.DictWriter(f, list(rec[0])); w.writeheader(); w.writerows(rec)
-        np.savez_compressed(os.path.join(RUNS, job["name"] + "_prof.npz"),
+        if not job["name"].startswith(("ens", "fdr", "shift", "div")):
+            np.savez_compressed(os.path.join(RUNS, job["name"] + "_prof.npz"),
                             Pg=np.stack([p["Pg"] for p in prof]), base=np.stack([p["base"] for p in prof]),
                             th=np.stack([p["th"] for p in prof]))
         json.dump(s, open(out, "w"), indent=1, default=float)
@@ -127,10 +173,11 @@ def work(job):
 
 
 if __name__ == "__main__":
-    groups = sys.argv[1:] or ["main", "N", "stress", "highload", "location", "lv", "phase", "vsub", "feeder", "pareto", "taskB", "replicate"]
+    groups = sys.argv[1:] or ["main", "N", "stress", "highload", "location", "lv", "phase", "vsub", "feeder", "pareto", "taskB", "replicate",
+                              "replicate2", "diverse", "shift", "eff", "ensemble", "feeders"]
     J = jobs(groups)
     print(len(J), "jobs", flush=True)
     t0 = time.time()
-    with Pool(processes=10) as P:
+    with Pool(processes=int(os.environ.get("NPROC", 12))) as P:
         for name, st in P.imap_unordered(work, J):
             print(f"[{time.time()-t0:6.0f}s] {name}: {st}", flush=True)

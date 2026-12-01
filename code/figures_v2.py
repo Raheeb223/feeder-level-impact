@@ -74,33 +74,34 @@ def fig_framework():
     from matplotlib.patches import FancyBboxPatch
     fig, ax = plt.subplots(figsize=(W2, 3.3)); ax.set_xlim(0, 100); ax.set_ylim(0, 46); ax.axis("off")
 
-    def box(x, y, w, h, title, body, edge=MID, fill="white"):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=1.2", fc=fill, ec=edge, lw=1.1))
-        ax.text(x + w / 2, y + h - 1.6, title, ha="center", va="top", fontsize=7, color=DARK, weight="bold")
-        ax.text(x + w / 2, y + h - 4.6, body, ha="center", va="top", fontsize=6, color=MID, linespacing=1.25)
+    def box(x, y, w, h, title, body, ls="-", lw=1.0):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=1.2", fc="white", ec="black", ls=ls, lw=lw))
+        ax.text(x + w / 2, y + h - 1.6, title, ha="center", va="top", fontsize=7, color="black", weight="bold")
+        ax.text(x + w / 2, y + h - 4.6, body, ha="center", va="top", fontsize=6, color="black", linespacing=1.25)
 
     def arrow(x0, y0, x1, y1):
-        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=MID, lw=0.9))
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color="black", lw=0.9))
     summ = json.load(open(os.path.join(ROOT, "data", "feeder", "reconstruction_summary.json")))
     src = (("DPDC GIS", f"{summ['nDT']} DTs, {summ['poles_gis']} poles,\nnameplate data"),
            ("DPDC report", "feeder import,\nlosses, PF"),
-           ("PGCB, NASA", "hourly demand,\nambient temperature"),
+           ("PGCB, NASA", "hourly demand,\nair temperature"),
            ("Simscape", "chargers A and B:\npower, spectra"),
-           ("Assumptions", "vehicles, SOH,\ndriver behaviour"))
+           ("Road test", "measured battery\ncurrent of an E3W"),
+           ("Assumptions", "SOH, driver\nbehaviour"))
     for i, (t, b) in enumerate(src):
-        box(1 + i * 20, 35, 18, 10, t, b, fill="#f5f5f5")
+        box(1 + i * 16.6, 35, 15, 10, t, b, lw=1.8 if t == "Road test" else 1.0)
     box(1, 20, 28, 11, "GIS-parameterised feeder", "MST topology, OpenDSS,\ncalibrated to annual import")
     box(36, 20, 28, 11, "10-vehicle garage", "individual vehicles, taper,\n1-min battery physics")
-    box(71, 20, 28, 11, "ML (Task A)", "PI-XGBoost quantile forecast\nof energy and plug-out", edge=ORANGE)
-    for x0, x1 in ((10, 10), (30, 16), (50, 24), (70, 50), (90, 56)):
+    box(71, 20, 28, 11, "ML (Task A)", "PI-XGBoost quantile forecast\nof energy and plug-out", ls="--")
+    for x0, x1 in ((8.5, 8.5), (25.1, 16), (41.7, 24), (58.3, 44), (74.9, 50), (91.5, 58)):
         arrow(x0, 34.6, x1, 31.4)
     arrow(64.6, 25.5, 70.4, 25.5)
-    box(1, 2, 28, 14, "Physics evaluation", "unbalanced 4-wire power flow;\nIEEE 519 at the PCC;\nC57.91/C57.110 ageing", edge=BLUE)
-    box(36, 2, 28, 14, "Scheduler (Task C)", "MPC/LP, transformer-aware;\nbaselines UNC, Timer, TOU,\nRand, VF, TA, HIST", edge=ORANGE)
-    box(71, 2, 28, 14, "Surrogate (Task B)", "ML of the physics chain,\ntrained on its outputs;\nscreening only", edge=ORANGE)
+    box(1, 2, 28, 14, "Physics evaluation", "unbalanced 4-wire power flow;\nIEEE 519 at the PCC;\nC57.91/C57.110 ageing", lw=1.8)
+    box(36, 2, 28, 14, "Scheduler (Task C)", "MPC/LP, transformer-aware;\nbaselines UNC, Timer, TOU,\nRand, VF, TA, HIST")
+    box(71, 2, 28, 14, "Surrogate (Task B)", "ML of the physics chain,\ntrained on its outputs;\nscreening only", ls="--")
     arrow(15, 19.6, 15, 16.4); arrow(50, 19.6, 50, 16.4); arrow(85, 19.6, 60, 16.4)
     arrow(35.4, 9, 29.6, 9)
-    ax.annotate("", xy=(85, 1.2), xytext=(15, 1.2), arrowprops=dict(arrowstyle="-|>", color=MID, lw=0.9,
+    ax.annotate("", xy=(85, 1.2), xytext=(15, 1.2), arrowprops=dict(arrowstyle="-|>", color="black", lw=0.9,
                 connectionstyle="arc3,rad=0.12"))
     ax.set_ylim(-6, 46)
     save(fig, "v2_framework")
@@ -193,10 +194,10 @@ def fig_spectra():
     for j, (case, c, l) in enumerate((("A_N10", BLUE, "all A"), ("MIX_N10", YELLOW, "mixed"), ("B_N10", ORANGE, "all B"))):
         rel = np.mean([S[f"{case}_ph{p}"].values[1:] / S[f"{case}_ph{p}"].iloc[0] for p in (1, 2, 3)], axis=0)
         axs[0].bar(np.arange(len(h)) + (j - 1) * w, 100 * rel, w - 0.02, color=c, label=l)
-        axs[1].bar(np.arange(len(h)) + (j - 1) * w, S[case + "_In"].values[1:], w - 0.02, color=c, label=l)
+        axs[1].bar(np.arange(len(h)) + (j - 1) * w, S[case + "_In"].values[1:] / np.sqrt(2), w - 0.02, color=c, label=l)
     for a in axs:
         a.set_xticks(np.arange(len(h))); a.set_xticklabels(h.astype(int)); a.set_xlabel("Harmonic order")
-    axs[0].set_ylabel("Phase current (% of $I_1$, mean of phases)"); axs[1].set_ylabel("Neutral current (A)")
+    axs[0].set_ylabel("Phase current (% of $I_1$)"); axs[1].set_ylabel("Neutral current (A rms)")
     axs[0].legend(frameon=False)
     for a, l in zip(axs, "ab"):
         a.text(-0.18, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
@@ -239,6 +240,10 @@ def fig_profiles():
     if d is not None:
         k = int(d.Sdt_max.idxmax())
         base = np.load(os.path.join(R2, "runs", "main_MIX_UNC_prof.npz"))["base"][k]
+        # per-unit feeder load x mean feeder load x share of the garage DT (by kVA) = other customers of the DT (kW)
+        D = rcsv(os.path.join(ROOT, "data", "feeder", "dts.csv")); cal = json.load(open(os.path.join(R2, "feeder_calibration.json")))
+        kg = [float(x["kVA"]) for x in D if x["name"] == cal["garage_dt"]][0]
+        base = base * cal["P_mean_load_kw"] * kg / sum(float(x["kVA"]) for x in D)
         axs[1].fill_between(t, 0, base, color=LIGHT, label="other customers")
         for s in ("UNC", "ML"):
             p = os.path.join(R2, "runs", f"main_MIX_{s}_prof.npz")
@@ -346,6 +351,11 @@ def fig_thermal():
     save(fig, "v2_thermal")
 
 
+def _after(name, col="In_lv_max"):
+    """Maximum over the nights after the first seven (no charging history yet)."""
+    return max(float(r[col]) for r in rcsv(os.path.join(R2, "runs", name + "_days.csv")) if int(r["day"]) >= 7)
+
+
 def fig_pareto():
     """Trade-off between grid stress and unserved energy over the forecast quantiles."""
     import glob as _g
@@ -356,8 +366,8 @@ def fig_pareto():
         if not R:
             continue
         u = np.array([r["unserved_kWh"] for r in R])
-        for a, k in zip(axs, ("In_lv_max_A", "Sdt_max_pu")):
-            y = np.array([r[k] for r in R]) * (100 if k == "Sdt_max_pu" else 1)
+        for a, k in zip(axs, ("In", "Sdt_max_pu")):
+            y = np.array([_after(r["name"]) for r in R]) if k == "In" else 100 * np.array([r[k] for r in R])
             a.scatter(u, y, s=14, color=c, edgecolor="white", lw=0.4, label=lab, zorder=3)
             o = np.argsort(u); front = []; best = np.inf
             for i in o:
@@ -367,14 +377,15 @@ def fig_pareto():
     for s, mk in (("UNC", "s"), ("TOU", "^"), ("ORACLE", "D")):
         r = _run(f"main_MIX_{s}")
         if r:
-            for a, k in zip(axs, ("In_lv_max_A", "Sdt_max_pu")):
-                a.scatter(r["unserved_kWh"], r[k] * (100 if k == "Sdt_max_pu" else 1), marker=mk, s=26, color=STRAT_COLOR[s],
+            for a, k in zip(axs, ("In", "Sdt_max_pu")):
+                a.scatter(r["unserved_kWh"], _after(f"main_MIX_{s}") if k == "In" else 100 * r[k], marker=mk, s=26, color=STRAT_COLOR[s],
                           edgecolor=DARK, lw=0.5, label=SHORT[s], zorder=4)
-    axs[0].set_ylabel("Max. neutral current, LV line (A)"); axs[1].set_ylabel("DT peak loading (% of rating)")
+    axs[0].set_ylabel("Max. neutral current after\nstart-up week (A)"); axs[1].set_ylabel("DT peak loading (% of rating)")
     for a, l in zip(axs, "ab"):
         a.set_xlabel("Unserved energy (kWh/yr)"); a.set_xscale("log")
         a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
-    axs[0].legend(frameon=False, fontsize=6)
+    axs[0].set_ylim(18.2, 27)
+    axs[0].legend(frameon=False, fontsize=6, loc="upper right", ncol=2)
     fig.tight_layout()
     save(fig, "v2_pareto")
 
@@ -398,12 +409,14 @@ def fig_sens():
     cases = (("main_MIX", "base case"), ("locnear", "nearest DT"), ("locmid", "median DT"), ("lv50", "LV 50 m"), ("lv300", "LV 300 m"),
              ("phaseone", "one phase"), ("phasebal", "balanced phases"), ("highload", "high feeder load"),
              ("stress80", "DT preload 80 %"), ("stress100", "DT preload 100 %"), ("N5", "5 vehicles"), ("N15", "15 vehicles"), ("N20", "20 vehicles"))
-    v, labs = [], []
+    v, w, labs = [], [], []
     for c, l in cases:
         r, u = _run(f"{c}_ML"), _run(f"{c}_UNC")
         if r and u:
-            v.append(100 * (1 - r["In_lv_max_A"] / u["In_lv_max_A"])); labs.append(l)
-    axs[2].barh(np.arange(len(v)), v, color=ORANGE)
+            v.append(100 * (1 - r["In_lv_max_A"] / u["In_lv_max_A"])); w.append(100 * (1 - _after(f"{c}_ML") / _after(f"{c}_UNC"))); labs.append(l)
+    axs[2].barh(np.arange(len(v)) + 0.2, v, 0.38, color=GREY, label="all nights")
+    axs[2].barh(np.arange(len(v)) - 0.2, w, 0.38, color=ORANGE, label="after start-up week")
+    axs[2].legend(frameon=False, fontsize=5.5, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, columnspacing=0.6, handlelength=1.0)
     axs[2].set_yticks(np.arange(len(v))); axs[2].set_yticklabels(labs, fontsize=6)
     axs[2].set_xlabel("Neutral-current cut (%)"); axs[2].grid(axis="y", visible=False)
     for a, l in zip(axs, "abc"):
@@ -413,7 +426,7 @@ def fig_sens():
 
 
 def fig_convergence():
-    """Running annual estimates over the nights and the spread over ten replicate garages."""
+    """Running annual estimates over the nights and the spread over the replicate garages."""
     fig, axs = plt.subplots(1, 3, figsize=(W2, 2.4))
     for s in ("UNC", "TA", "ML"):
         d = _days(f"main_MIX_{s}")
@@ -426,19 +439,19 @@ def fig_convergence():
     strats = ("UNC", "TOU", "TA", "HIST", "ML", "ORACLE")
     for j, s in enumerate(strats):
         v = []
-        for g in range(201, 211):
+        for g in range(201, 226):
             r, u = _run(f"rep_g{g}_{s}"), _run(f"rep_g{g}_UNC")
             if r and u:
                 v.append(100 * (1 - r["In_lv_max_A"] / u["In_lv_max_A"]) if s != "UNC" else 0.0)
         if v:
-            axs[1].scatter(np.full(len(v), j) + np.linspace(-0.15, 0.15, len(v)), v, s=8, color=STRAT_COLOR[s])
+            axs[1].scatter(np.full(len(v), j) + np.linspace(-0.15, 0.15, len(v)), v, s=5, alpha=0.7, lw=0, color=STRAT_COLOR[s])
             axs[1].plot([j - 0.25, j + 0.25], [np.mean(v)] * 2, color=DARK, lw=1.2)
     axs[1].set_xticks(range(len(strats))); axs[1].set_xticklabels([SHORT[s] for s in strats], rotation=45, ha="right")
     axs[1].set_ylabel("Neutral-current cut vs UNC (%)"); axs[1].grid(axis="x", visible=False)
     for j, s in enumerate(strats):
-        v = [_run(f"rep_g{g}_{s}")["unserved_kWh"] for g in range(201, 211) if _run(f"rep_g{g}_{s}")]
+        v = [_run(f"rep_g{g}_{s}")["unserved_kWh"] for g in range(201, 226) if _run(f"rep_g{g}_{s}")]
         if v:
-            axs[2].scatter(np.full(len(v), j) + np.linspace(-0.15, 0.15, len(v)), v, s=8, color=STRAT_COLOR[s])
+            axs[2].scatter(np.full(len(v), j) + np.linspace(-0.15, 0.15, len(v)), v, s=5, alpha=0.7, lw=0, color=STRAT_COLOR[s])
             axs[2].plot([j - 0.25, j + 0.25], [np.mean(v)] * 2, color=DARK, lw=1.2)
     axs[2].set_xticks(range(len(strats))); axs[2].set_xticklabels([SHORT[s] for s in strats], rotation=45, ha="right")
     axs[2].set_ylabel("Unserved energy (kWh/yr)"); axs[2].grid(axis="x", visible=False)
@@ -446,6 +459,63 @@ def fig_convergence():
         a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
     fig.tight_layout()
     save(fig, "v2_convergence")
+
+
+def fig_general():
+    """Generalisation: (a) unserved energy under behaviour shift, (b) reconstruction ensemble: 11 kV effects, (c) ML cuts."""
+    import pandas as pd
+    from shift_cases import SHIFTS
+    lab = {"early": "early\nplug-out", "irregular": "irreg-\nular", "aged": "aged\nLA", "roadtest": "small\npack", "socnoise": "SOC\nnoise",
+           "light": "shallow\nuse", "regime": "new\nhours", "restday": "rest\nday"}
+    E = pd.read_csv(os.path.join(R2, "ensemble_summary.csv"))
+    fig, axs = plt.subplots(1, 3, figsize=(W2, 2.6), gridspec_kw=dict(width_ratios=[2.1, 1, 1]))
+    sc = [s for s in lab if s in SHIFTS]
+    for j, (s, c) in enumerate((("UNC", GREY), ("TA", BLUE), ("HIST", YELLOW), ("ML", ORANGE), ("MLDR", AQUA))):
+        y = []
+        for k in sc:
+            r = [_run(f"shift_{k}_g{g}_{s}") for g in range(401, 405)]
+            y.append(100 * sum(x["unserved_kWh"] for x in r) / sum(1e3 * x["E_need_MWh"] for x in r))
+        axs[0].plot(np.arange(len(sc)) + (j - 2) * 0.15, y, "osD^v"[j], ms=4, color=c, mec="none", label=SHORT.get(s, "ML-DR"))
+    axs[0].set_xticks(range(len(sc))); axs[0].set_xticklabels([lab[k] for k in sc], fontsize=5.5)
+    axs[0].set_yscale("log"); axs[0].set_ylabel("Unserved energy (% of need)")
+    axs[0].legend(frameon=False, ncol=5, loc="lower center", bbox_to_anchor=(0.5, 1.0), columnspacing=0.8, handlelength=1.0, fontsize=6.5); axs[0].set_yticks([0.3, 1, 3, 10]); axs[0].set_yticklabels(["0.3", "1", "3", "10"]); axs[0].minorticks_off(); axs[0].grid(axis="x", visible=False)
+    axs[1].scatter(E.dist * 1e-3, E.dVmv, s=10, color=BLUE, lw=0)
+    axs[1].set_xlabel("Route to garage DT (km)"); axs[1].set_ylabel("11 kV voltage change, UNC (V)")
+    axs[1].set_ylim(0, None)
+    bx = axs[2].boxplot([E.redIn, E.redVUF, E.redVd, E.redLV], whis=(0, 100), widths=0.5, patch_artist=True,
+                        medianprops=dict(color=DARK), whiskerprops=dict(color=MID), capprops=dict(color=MID))
+    for b in bx["boxes"]:
+        b.set(facecolor=ORANGE, edgecolor=MID, lw=0.6)
+    axs[2].set_xticklabels(["$I_N$", "VUF", "$\\Delta V$", "LV loss"]); axs[2].set_ylabel("Cut by ML vs UNC (%)")
+    axs[2].grid(axis="x", visible=False); axs[2].axhline(0, color=MID, lw=0.6)
+    for a, l in zip(axs, "abc"):
+        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+    fig.tight_layout()
+    save(fig, "v2_general")
+
+
+def fig_multi():
+    """Many garages on the feeder: lowest 11 kV voltage, added loss, feeder peak, maximum DT loading."""
+    import pandas as pd
+    D = pd.read_csv(os.path.join(R2, "multi_garage.csv")); b = D[D.strategy == "NOEV"].iloc[0]
+    fig, axs = plt.subplots(1, 4, figsize=(W2, 2.2))
+    q = {"V": lambda d: d.Vmv_min, "L": lambda d: 100 * (d.loss_MWh / b.loss_MWh - 1), "P": lambda d: d.Phead_max_kW / 1e3, "S": lambda d: 100 * d.Sdt_max}
+    lab = ["Lowest 11 kV voltage (pu)", "Added feeder loss (%)", "Feeder peak (MW)", "Max. DT loading (%)"]
+    for ax, k, l in zip(axs, q, lab):
+        for s, c, mk in (("UNC", GREY, "o"), ("TOU", BLUE, "s"), ("ML", ORANGE, "^")):
+            g = D[D.strategy == s].copy(); g["y"] = q[k](g); h = g.groupby("K").y
+            x = np.array(sorted(g.K.unique())); m, lo, hi = h.mean().to_numpy(), h.min().to_numpy(), h.max().to_numpy()
+            ax.fill_between(x, lo, hi, color=c, alpha=0.15, lw=0)
+            ax.plot(x, m, color=c, marker=mk, ms=3, label={"UNC": "Uncontrolled", "TOU": "TOU", "ML": "ML-assisted"}[s])
+        ax.set_xlabel("Garages"); ax.set_ylabel(l); ax.set_xlim(0, 60)
+    axs[0].axhline(b.Vmv_min, color=DARK, lw=0.8, ls=":"); axs[2].axhline(b.Phead_max_kW / 1e3, color=DARK, lw=0.8, ls=":")
+    axs[3].axhline(100, color=DARK, lw=0.8, ls="--")
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.07))
+    for a, l in zip(axs, "abcd"):
+        a.text(-0.3, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+    fig.tight_layout(w_pad=0.6)
+    save(fig, "v2_multi")
 
 
 if __name__ == "__main__":

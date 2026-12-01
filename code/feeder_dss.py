@@ -30,7 +30,7 @@ class Feeder:
         self.root = root
         self.p = {k: PV.v(k) for k in PV.PAR}
         self.p.update(ov)
-        fd = os.path.join(root, "data", "feeder")
+        fd = os.path.join(root, ov.get("feeder_dir", "data/feeder"))
         self.buses = read_csv(os.path.join(fd, "buses.csv"))
         self.lines = read_csv(os.path.join(fd, "lines.csv"))
         self.dts = read_csv(os.path.join(fd, "dts.csv"))
@@ -53,7 +53,10 @@ class Feeder:
             return d
         cand = [(dist(int(d["bus"])), i) for i, d in enumerate(self.dts) if float(d["kVA"]) == 200]
         cand.sort()
-        k = {"near": 0, "mid": len(cand) // 2, "far": len(cand) - 1}[self.garage_choice]
+        if self.p.get("garage_dt_name"):
+            k = [j for j, (_, i) in enumerate(cand) if self.dts[i]["name"] == self.p["garage_dt_name"]][0]
+        else:
+            k = {"near": 0, "mid": len(cand) // 2, "far": len(cand) - 1}[self.garage_choice]
         self.garage_dist_m = cand[k][0]
         self.dist_of_bus = {int(b["bus"]): dist(int(b["bus"])) for b in self.buses}
         return cand[k][1]
@@ -87,7 +90,11 @@ class Feeder:
         for l in self.lines:
             c.append(f"new line.l{l['to']} bus1=b{l['from']} bus2=b{l['to']} geometry=mv length={float(l['length_m'])*rf/1000:.5f} units=km rho={p['rho_earth']}")
         self.ig = self._garage_dt()
-        kva_tot = sum(float(d["kVA"]) for d in self.dts)
+        # ensemble study: random deviation from the kVA allocation, keyed by DT name; phase shares of the other DTs
+        am = p.get("alloc_mult") or {}
+        mult = [am.get(d["name"], 1.0) for d in self.dts]
+        self.dt_unb = p.get("dt_unb")
+        kva_tot = sum(float(d["kVA"]) * m for d, m in zip(self.dts, mult))
         cons_tot = sum(float(d["consumers"]) for d in self.dts)
         self.share = []
         for i, d in enumerate(self.dts):
@@ -98,9 +105,13 @@ class Feeder:
             c.append(f"new transformer.t{i} phases=3 windings=2 buses=[b{d['bus']} {lvbus}] conns=[delta wye] "
                      f"kvs=[{V11} {Vlv}] kvas=[{kva} {kva}] %rs=[{Rpct/2:.4f} {Rpct/2:.4f}] xhl={X:.4f} "
                      f"%noloadloss={nll:.4f} %imag={imag}")
-            sh = kva / kva_tot if self.alloc == "kVA" else float(d["consumers"]) / cons_tot
+            sh = kva * mult[i] / kva_tot if self.alloc == "kVA" else float(d["consumers"]) / cons_tot
             self.share.append(sh)
-            if i != self.ig:
+            if i != self.ig and self.dt_unb is not None:
+                for ph in range(3):
+                    c.append(f"new load.ld{i}_{ph+1} bus1=t{i}.{ph+1} phases=1 kv={Vlv/math.sqrt(3):.4f} kw=1 "
+                             f"pf={p['pf_load']} model=1 vminpu=0.7 vmaxpu=1.3")
+            elif i != self.ig:
                 c.append(f"new load.ld{i} bus1=t{i}.1.2.3 phases=3 kv={Vlv} kw=1 pf={p['pf_load']} model=1 vminpu=0.7 vmaxpu=1.3")
         # garage DT secondary: explicit neutral (node 4) earthed through Rg
         c.append(f"new reactor.rgdt phases=1 bus1=glv.4 bus2=glv.0 R={p['Rg_dt']} X=0")
@@ -143,6 +154,10 @@ class Feeder:
                 Pg = P * sh * garage_other_scale
                 for ph in range(3):
                     dss.Loads.Name(f"oc{ph+1}"); dss.Loads.kW(Pg * self.unb[ph])
+            elif self.dt_unb is not None:
+                u = self.dt_unb[self.dts[i]["name"]]
+                for ph in range(3):
+                    dss.Loads.Name(f"ld{i}_{ph+1}"); dss.Loads.kW(P * sh * u[ph])
             else:
                 dss.Loads.Name(f"ld{i}"); dss.Loads.kW(P * sh)
 

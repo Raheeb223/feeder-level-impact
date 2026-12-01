@@ -224,10 +224,10 @@ def run(root=ROOT):
     return rows, drows, qrows
 
 
-def forecasts_for(g=0, n=None, n_li=None, qE=None, qD=None, nd=365, root=ROOT, charger="native"):
+def forecasts_for(g=0, n=None, n_li=None, qE=None, qD=None, nd=365, root=ROOT, charger="native", models="taskA_models.pkl"):
     """Planner inputs for garage g: E_q (n, nd) kWh and dep_q (n, nd) h. The first LAG nights use
     the physics-only energy and the fixed plug-out (no history)."""
-    P = pickle.load(open(os.path.join(OUT, "taskA_models.pkl"), "rb"))
+    P = pickle.load(open(os.path.join(OUT, models), "rb"))
     qE = PV.v("q_E") if qE is None else qE; qD = PV.v("q_dep") if qD is None else qD
     rows = vehicle_nights(g, n=n, n_li=n_li, nd=nd, root=root, charger=charger)
     veh_n = max(r["k"] for r in rows) + 1

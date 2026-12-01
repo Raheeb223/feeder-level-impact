@@ -60,6 +60,8 @@ def split_of(name):
     m = re.match(r"(taskB|rep)_g(\d+)_", name)
     if m:
         g = int(m.group(2))
+        if g > 210:          # the replicates added later are not used for the surrogate
+            return None
         return "val" if (117 <= g <= 120 or g in (209, 210)) else "train"
     return None
 

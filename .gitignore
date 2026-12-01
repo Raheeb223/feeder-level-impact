@@ -9,6 +9,7 @@
 !/run_all.m
 !/code/
 !/data/
+!/docs/
 
 # --- code: exclude manuscript-production and literature tooling
 /code/__pycache__/
@@ -37,3 +38,5 @@
 /data/raw_dpdc/*
 !/data/raw_dpdc/download_log.txt
 /data/raw_dpdc/docs/
+/code/make_docx.py
+/data/raw_evsessions/

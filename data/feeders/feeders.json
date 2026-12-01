@@ -1,0 +1,22 @@
+{
+ "40315": {
+  "feeder_dir": "data/feeders/40315",
+  "P_mean": 1219.1651941948426
+ },
+ "40308": {
+  "feeder_dir": "data/feeders/40308",
+  "P_mean": 1050.937847045144
+ },
+ "40901": {
+  "feeder_dir": "data/feeders/40901",
+  "P_mean": 1605.90173230644
+ },
+ "40903": {
+  "feeder_dir": "data/feeders/40903",
+  "P_mean": 1115.271049289864
+ },
+ "40401": {
+  "feeder_dir": "data/feeders/40401",
+  "P_mean": 1358.6395797324287
+ }
+}

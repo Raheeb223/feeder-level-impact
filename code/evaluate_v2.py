@@ -57,7 +57,7 @@ class Evaluator:
         self.other_scale = other_scale
         self.tr = dt_params()
         self.IR = self.F.kva_g * 1e3 / (np.sqrt(3) * PV.v("V_LL_lv") * 1e3)    # DT rated current (A)
-        self.unb = np.array(PV.v("lv_unbalance"))
+        self.unb = np.array(self.F.unb)
         self.share_g = self.F.share[self.F.ig]
 
     def other_load(self, d):

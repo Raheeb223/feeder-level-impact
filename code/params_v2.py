@@ -122,7 +122,7 @@ add("taper_e", (2.05, 2.25, 2.40), "V/cell", "Assumption", "", "cell EMF at thos
 add("Ecell_design", 2.15, "V/cell", "Assumption", "", "EMF at which charger A delivers its rated DC power")
 add("li_soc_cv", 0.85, "-", "Assumption", "", "SOC at the end of the constant-current stage (Li-ion, CC-CV)")
 add("li_p_end", 0.10, "-", "Assumption", "", "power at full charge / CC power (linear CV taper)")
-add("etaCh_B", 0.92, "-", "Simulated", "", "charger-B (PFC) efficiency of the averaged Simscape model")
+add("etaCh_B", 0.92, "-", "Assumption", "", "charger-B (PFC) efficiency, input of the averaged Simscape model")
 add("t_tou", 23.0, "h", "Published", "BERC2026", "end of the peak period 17:00-23:00 of the current tariff order")
 add("t_timer", 2.0, "h", "Assumption", "", "delay after plug-in of the timer strategy")
 add("dep_naive", 31.0, "h", "Assumption", "", "plug-out assumed by the non-ML planners (07:00, mean minus 0.5 h)")

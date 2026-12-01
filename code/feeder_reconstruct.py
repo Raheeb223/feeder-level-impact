@@ -63,14 +63,16 @@ def project(lon, lat, lon0, lat0):
     return x, y
 
 
-def reconstruct(fid, dt, po, osm):
+def reconstruct(fid, dt, po, osm, root_lonlat=None, wsigma=0.0, rng=None):
+    """root_lonlat: substation position (default: the OSM centroid of Matuail). wsigma: sd of the lognormal
+    factor on the edge weights of the spanning tree (0 = MST; > 0 gives a random plausible tree)."""
     poles = {}
     for p in po:
         if p["FeederID"] == fid and p["LocationCodeX"] and p["LocationCodeY"]:
             poles.setdefault(p["PoleID"].strip(), (p["LocationCodeX"], p["LocationCodeY"]))
     dts = [a for a in dt if a["FeederID"] == fid]
     sub = [e for e in osm["elements"] if e["id"] == OSM_SUBSTATION_WAY][0]
-    slon, slat = sub["center"]["lon"], sub["center"]["lat"]
+    slon, slat = root_lonlat if root_lonlat else (sub["center"]["lon"], sub["center"]["lat"])
     # nodes: substation (0) + unique pole locations
     keys = list(poles)
     lon = np.array([slon] + [poles[k][0] for k in keys]); lat = np.array([slat] + [poles[k][1] for k in keys])
@@ -90,7 +92,8 @@ def reconstruct(fid, dt, po, osm):
             e.add((a, b))
     e = np.array(sorted(e))
     w = np.hypot(*(P[e[:, 0]] - P[e[:, 1]]).T)
-    G = coo_matrix((w, (e[:, 0], e[:, 1])), shape=(len(P), len(P)))
+    wt = w if wsigma == 0 else w * np.exp(rng.normal(0.0, wsigma, len(w)))
+    G = coo_matrix((wt, (e[:, 0], e[:, 1])), shape=(len(P), len(P)))
     T = minimum_spanning_tree(G)
     T = T + T.T
     order, pred = breadth_first_order(T, root, directed=False, return_predecessors=True)
