@@ -22,3 +22,11 @@ runs runs_r2 tuned r2main r2rep hdiv online
 step "LP_M=1e3 check";    LP_M=1e3 RUNS_DIR=../results/v2/runs_M1e3_old python run_v2.py main | grep -E "jobs|FAILED" || true
 runs runs main dtbus approx N stress highload location lv phase vsub feeder pareto replicate replicate2 diverse shift eff ensemble feeders taskB
 step "done runs"
+step "numbers, tables and figures"
+python macros_v2.py
+python field_test_v2.py
+python analyse_r2.py macros
+python analyse_r3.py
+python ml_splits.py
+python figures_v2.py feeder framework garage ml spectra profiles strategies pq thermal pareto sens convergence general
+step "done"

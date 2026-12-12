@@ -299,6 +299,17 @@ if os.path.exists(va):
             g = g.set_index("quantity")
             f.write(f"{v} & {e:.2f}" + "".join(f" & {g.loc[q, 'simscape']:{fm}} & {g.loc[q, 'python']:{fm}}" for q, fm in
                     (("Pgrid_W", ".0f"), ("Pbattery_W", ".0f"), ("THDi_pct", ".1f"), ("I3_pct", ".1f"), ("I5_pct", ".1f"))) + "\\\\\n")
+        # agreement over all operating points: MAE, RMSE (units of the quantity) and largest relative error
+        QS = (("Pgrid_W", ".1f"), ("Pbattery_W", ".1f"), ("THDi_pct", ".2f"), ("I3_pct", ".2f"), ("I5_pct", ".2f"))
+        er = {q: c[c.quantity == q].python.values - c[c.quantity == q].simscape.values for q, _ in QS}
+        rel = {q: 100 * np.abs(er[q]) / np.abs(c[c.quantity == q].simscape.values) for q, _ in QS}
+        f.write("\\midrule\n")
+        for lab, fn, fmt in (("MAE", lambda q: np.abs(er[q]).mean(), None), ("RMSE", lambda q: np.sqrt((er[q] ** 2).mean()), None),
+                             ("Max.\\ rel.\\ error (\\%)", lambda q: rel[q].max(), ".2f")):
+            f.write(f"\\multicolumn{{2}}{{@{{}}l}}{{{lab}}}" + "".join(f" & \\multicolumn{{2}}{{c}}{{{fn(q):{fmt or fm}}}}" for q, fm in QS) + "\\\\\n")
+        put("WvVerRelMax", max(rel[q].max() for q, _ in QS), "{:.1f}")
+        put("WvVerPgMAE", np.abs(er["Pgrid_W"]).mean(), "{:.1f}"); put("WvVerPgRMSE", np.sqrt((er["Pgrid_W"] ** 2).mean()), "{:.1f}")
+        put("WvVerTHDMAE", np.abs(er["THDi_pct"]).mean(), "{:.2f}"); put("WvVerTHDRMSE", np.sqrt((er["THDi_pct"] ** 2).mean()), "{:.2f}")
         f.write("\\bottomrule\n\\end{tabular}\n")
 if os.path.exists(vs):
     c = pd.read_csv(vs)

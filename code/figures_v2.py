@@ -19,8 +19,8 @@ STRAT_LABEL = {"UNC": "Uncontrolled", "TIMER": "Timer", "TOU": "TOU", "RAND": "R
 STRAT_COLOR = {"UNC": GREY, "TIMER": GREY, "TOU": GREY, "RAND": GREY, "VF": BLUE, "TA": BLUE, "ML": ORANGE, "ORACLE": AQUA}
 W1, W2 = 3.5, 7.2           # single / double column width (in), Elsevier
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8,
-                     "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.edgecolor": MID,
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9,
+                     "legend.fontsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.edgecolor": MID,
                      "axes.labelcolor": DARK, "xtick.color": MID, "ytick.color": MID, "axes.grid": True,
                      "grid.color": "#ececec", "grid.linewidth": 0.6, "axes.axisbelow": True, "lines.linewidth": 1.5,
                      "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 300, "pdf.fonttype": 42})
@@ -103,7 +103,7 @@ def fig_framework():
     for i, (head, bg, ec, boxes) in enumerate(cols):
         x = x0 + i * (cw + gap)
         ax.add_patch(FancyBboxPatch((x, 1), cw, 57, boxstyle="round,pad=0,rounding_size=1.5", fc=bg, ec="none"))
-        ax.text(x + cw / 2, 55.8, head, ha="center", va="top", fontsize=7, weight="bold", color=DARK)
+        ax.text(x + cw / 2, 55.8, head, ha="center", va="top", fontsize=7.5, weight="bold", color=DARK)
         n = len(boxes); top, bot, sep = 51.0, 2.5, 1.6
         h = (top - bot - (n - 1) * sep) / n
         for j, (t, body) in enumerate(boxes):
@@ -112,8 +112,8 @@ def fig_framework():
                                         fc="white", ec=ec, lw=0.9))
             nb = body.count("\n") + 1
             yc = y + h / 2 + 1.5 * nb / 2 - 0.2
-            ax.text(x + cw / 2, yc + 0.4, t, ha="center", va="bottom", fontsize=6.0, weight="bold", color=DARK)
-            ax.text(x + cw / 2, yc - 0.6, body, ha="center", va="top", fontsize=5.4, color=MID, linespacing=1.15)
+            ax.text(x + cw / 2, yc + 0.4, t, ha="center", va="bottom", fontsize=6.4, weight="bold", color=DARK)
+            ax.text(x + cw / 2, yc - 0.6, body, ha="center", va="top", fontsize=5.9, color=MID, linespacing=1.15)
         if i < len(cols) - 1:
             ax.annotate("", xy=(x + cw + gap + 0.3, 27.0), xytext=(x + cw - 0.3, 27.0),
                         arrowprops=dict(arrowstyle="-|>,head_width=0.4,head_length=0.7", color=DARK, lw=1.4))
@@ -140,7 +140,7 @@ def fig_garage():
     axs[2].hist(dod, np.linspace(0.45, 1.0, 23), color=AQUA, alpha=0.9)
     axs[2].set_xlabel("Depth of discharge"); axs[2].set_ylabel("Vehicle-nights")
     for a, l in zip(axs, "abc"):
-        a.text(-0.2, 1.04, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.2, 1.04, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_garage")
 
@@ -173,7 +173,7 @@ def fig_ml():
     for j, col in enumerate(("MAE", "MAE_ext", "MAE_lowSOH")):
         v = T.loc["Physics (nameplate)", col]
         if v > top:
-            a.text((j - 1) * w, top * 0.98, f"{v:.1f}", ha="center", va="top", fontsize=5.5, color="white", rotation=90)
+            a.text((j - 1) * w, top * 0.98, f"{v:.1f}", ha="center", va="top", fontsize=7, color="white", rotation=90)
     a.legend(frameon=False, loc="upper right")
     a = axs[1, 0]
     s = S[S.model == "PI-XGBoost (kappa)"].sort_values("mean_abs_shap").tail(8)
@@ -191,7 +191,7 @@ def fig_ml():
     a.plot([0, 1], [0, 1], color=DARK, lw=0.8); a.set_xlim(0, 1); a.set_ylim(0, 1)
     a.set_xlabel("Nominal quantile"); a.set_ylabel("Empirical coverage (test)"); a.legend(frameon=False)
     for a, l in zip(axs.ravel(), "abcd"):
-        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_ml")
 
@@ -213,7 +213,7 @@ def fig_spectra():
     axs[0].set_ylabel("Phase current (% of $I_1$)"); axs[1].set_ylabel("Neutral current (A rms)")
     axs[0].legend(frameon=False)
     for a, l in zip(axs, "ab"):
-        a.text(-0.18, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.18, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_spectra")
 
@@ -266,7 +266,7 @@ def fig_profiles():
         axs[1].set_xlabel("Time of day (h), night %d of 2023" % (k + 1)); axs[1].set_ylabel("Garage-DT load (kW)")
         axs[1].legend(frameon=False, fontsize=6)
     for a, l in zip(axs, "ab"):
-        a.text(-0.14, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.14, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_profiles")
 
@@ -295,7 +295,7 @@ def fig_strategies():
         a.set_xticks(x); a.set_xticklabels([SHORT[s] for s, _ in rows], rotation=60, ha="right", fontsize=6)
         a.set_title(lab, fontsize=7, color=DARK, loc="left", x=0.02); a.grid(axis="x", visible=False)
     for a, l in zip(axs.ravel(), "abcdef"):
-        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=GREY, label="rule-based"), Patch(color=BLUE, label="optimisation, no forecast"),
                         Patch(color=YELLOW, label="optimisation, statistical forecast"),
@@ -329,7 +329,7 @@ def fig_pq():
     labs = ("Weekly P95 TDD (%)", "Weekly P95 $I_3/I_L$ (%)", "Max. THD$_v$ at DT LV bus (%)")
     for a, l, yl in zip(axs, "abc", labs):
         a.set_xticks(np.arange(3)); a.set_xticklabels([c[1] for c in cases]); a.set_ylabel(yl); a.grid(axis="x", visible=False)
-        a.text(-0.2, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.2, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     axs[0].legend(frameon=False, fontsize=6, loc="upper right")
     fig.tight_layout()
     save(fig, "v2_pq")
@@ -364,7 +364,7 @@ def fig_thermal():
     axs[1].set_ylim(0, 40); axs[1].legend(frameon=False, fontsize=6, ncol=2, loc="upper left", handlelength=1.0, columnspacing=0.8, bbox_to_anchor=(0.0, 0.97))
     axs[1].grid(axis="x", visible=False)
     for a, l in zip(axs, "ab"):
-        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_thermal")
 
@@ -401,7 +401,7 @@ def fig_pareto():
     axs[0].set_ylabel("Max. neutral current after\nstart-up week (A)"); axs[1].set_ylabel("DT peak loading (% of rating)")
     for a, l in zip(axs, "ab"):
         a.set_xlabel("Unserved energy (kWh/yr)"); a.set_xscale("log")
-        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     axs[0].set_ylim(18.2, 27)
     axs[0].legend(frameon=False, fontsize=6, loc="upper right", ncol=2)
     fig.tight_layout()
@@ -420,7 +420,7 @@ def fig_sens():
                 r, b = _run(name(n, s)), _run(name(n, "NOEV"))
                 y.append(f(r, b) if r and b else np.nan)
             a.plot(Ns, y, "o--" if s == "TOU" else "o-", color=STRAT_COLOR[s], ms=3.5, lw=1.1, label=SHORT[s])
-    axs[0].set_ylabel("DT peak increase (%)"); axs[1].set_ylabel("Unserved energy (% of need)")
+    axs[0].set_ylabel("DT peak increase (%)"); axs[1].set_ylabel("Unserved (% of need)")
     for a in axs[:2]:
         a.set_xlabel("Vehicles in garage"); a.set_xticks(Ns)
     axs[0].legend(frameon=False, fontsize=6, ncol=2)
@@ -438,7 +438,7 @@ def fig_sens():
     axs[2].set_yticks(np.arange(len(v))); axs[2].set_yticklabels(labs, fontsize=6)
     axs[2].set_xlabel("Neutral-current cut (%)"); axs[2].grid(axis="y", visible=False)
     for a, l in zip(axs, "abc"):
-        a.text(-0.24 if l != "c" else -0.45, 1.06, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.24 if l != "c" else -0.45, 1.06, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_sens")
 
@@ -474,7 +474,7 @@ def fig_convergence():
     axs[2].set_xticks(range(len(strats))); axs[2].set_xticklabels([SHORT[s] for s in strats], rotation=45, ha="right")
     axs[2].set_ylabel("Unserved energy (kWh/yr)"); axs[2].grid(axis="x", visible=False)
     for a, l in zip(axs, "abc"):
-        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_convergence")
 
@@ -507,7 +507,7 @@ def fig_general():
     axs[2].set_xticklabels(["$I_N$", "VUF", "$\\Delta V$", "LV loss"]); axs[2].set_ylabel("Cut by ML vs UNC (%)")
     axs[2].grid(axis="x", visible=False); axs[2].axhline(0, color=MID, lw=0.6)
     for a, l in zip(axs, "abc"):
-        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.16, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout()
     save(fig, "v2_general")
 
@@ -531,7 +531,7 @@ def fig_multi():
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.07))
     for a, l in zip(axs, "abcd"):
-        a.text(-0.3, 1.03, f"({l})", transform=a.transAxes, fontsize=8, color=DARK)
+        a.text(-0.3, 1.03, f"({l})", transform=a.transAxes, fontsize=9, color=DARK)
     fig.tight_layout(w_pad=0.6)
     save(fig, "v2_multi")
 

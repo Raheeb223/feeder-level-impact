@@ -128,6 +128,7 @@ python code/ml_forecast.py              # Task A
 python code/ml_shift.py                 # forecasts under behaviour shift, domain-randomised models
 python code/run_v2.py                   # all one-year cases (parallel; several hours on 10 cores)
 python code/ml_surrogate.py             # Task B
+python code/ml_splits.py                # Task A errors on the training, validation and test garages
 python code/macros_v2.py                # numbers and tables
 python code/figures_v2.py feeder framework garage ml spectra profiles strategies pq thermal pareto sens convergence general
 ```

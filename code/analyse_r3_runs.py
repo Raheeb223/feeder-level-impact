@@ -82,6 +82,21 @@ def main(M, SUM, put, J, days, metrics, boot_mean, boot_ratio_cut, pval, PVALS):
         SUM[f"rep_{tag}"] = [{k: (list(v) if isinstance(v, tuple) else v) for k, v in r.items()} for r in rows]
     for tag, rows in tabs.items():
         write_rep_table(tag, rows)
+    # the 25 replicate garages of Table tab:rep (no case-study garage), with its metric: mean over garages of the
+    # reduction of the annual maximum neutral current against uncontrolled charging
+    C = collect(name_mix, OLD6 + NEW, REP, metrics)
+    if "UNC" in C and "ML" in C:
+        arr = lambda s, k: np.array([r[k] for r in C[s]], float)
+        for s in C:
+            k = f"WtRep{s}"
+            put(k + "U", arr(s, "U").mean(), "{:.0f}"); put(k + "ND", arr(s, "ND").mean(), "{:.0f}")
+            put(k + "Me", arr(s, "m80").mean(), "{:.1f}")
+            if s != "UNC":
+                put(k + "InCut", np.mean(100 * (1 - arr(s, "In") / arr("UNC", "In"))), "{:.0f}")
+        put("WtRepN", str(len(REP)))
+        for a, b in (("ML", "RATIO"), ("ML", "TA"), ("ML", "HIST"), ("RATIO", "TA"), ("RATIO", "HIST")):
+            if a in C and b in C:
+                put(f"WtRepDiff{a}{b}", 100 * (1 - arr(a, "ND").sum() / arr(b, "ND").sum()), "{:.0f}")
     # all-A garages: share of mornings and neutral current against the mixed garages
     if "Mix" in tabs and "A" in tabs:
         u = {r["s"]: r for r in tabs["A"]}; m = {r["s"]: r for r in tabs["Mix"]}
@@ -149,7 +164,7 @@ def shift_table(put, J):
             continue
         u = {s: np.array([r["unserved_kWh"] for r in rr[s]]) for s in SHS}
         need = np.mean([r["E_need_MWh"] for r in rr["UNC"]]) * 1e3
-        I = {s: np.array([r["In_tot_p99"] for r in rr[s]]) for s in SHS}
+        I = {s: np.array([r["In_lv_max_A"] for r in rr[s]]) for s in SHS}
         f = lambda k, m: F[(sc, k, m)]
         rows.append(dict(sc=sc, **{s: 100 * u[s].mean() / need for s in SHS},
                          **{"n" + s: int((u["ML"] < u[s]).sum()) for s in ("TA", "HIST", "RATIO")},
