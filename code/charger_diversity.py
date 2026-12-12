@@ -1,4 +1,4 @@
-"""Phase-angle diversity between diode-bridge chargers (revision, reviewer comment on coherent triplens).
+"""Phase-angle diversity between diode-bridge chargers.
 
 The 300 Latin-hypercube designs of charger_uncertainty.py (same seed, same ranges) are solved again with the
 independent Python circuit (verify_chargerA.py), now keeping the complex current spectrum (magnitude and angle of

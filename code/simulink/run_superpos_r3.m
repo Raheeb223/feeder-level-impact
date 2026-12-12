@@ -1,5 +1,5 @@
 function run_superpos_r3(root)
-%RUN_SUPERPOS_R3  Revision 3: check the harmonic superposition (Eq. 8) away from the design point.
+%RUN_SUPERPOS_R3  Check the harmonic superposition (Eq. 8) away from the design point.
 %   The full Simscape garage of ten diode-bridge chargers (vehicles of veh_A_N10.csv) is solved
 %     (a) with every charger at the cell EMF 2.05, 2.15, 2.30 and 2.40 V (low to high SOC),
 %     (b) at the design EMF with the 11 kV source 5 % below and above its night-time voltage,

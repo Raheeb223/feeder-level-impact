@@ -40,7 +40,7 @@ cfg.chB.Kp = 2.4e-4; cfg.chB.Ki = 3.8e-3;
 cfg.chB.PdcMin = 900; cfg.chB.PdcMax = 1300;     % W into battery
 cfg.chB.Cx = 1e-6; cfg.chB.Rx = 0.5;              % EMI X-capacitor, damping
 cfg.Nlist = [5 10 20 40 60];   % 60 ~ max. simultaneous chargers at the reference bus (Phase 4)
-% ---- revision R1 extensions (run_pq_extensions.m); all ASSUMPTION unless stated
+% ---- extensions (run_pq_extensions.m); all ASSUMPTION unless stated
 cfg.NlistExt   = [5 20 60];      % cluster sizes for the diversity study
 cfg.mixCshare  = 0.30;           % share of non-PFC switch-mode (type C) chargers
 cfg.chC.eta    = 0.88;           % type-C charger efficiency

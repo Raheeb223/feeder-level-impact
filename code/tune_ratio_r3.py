@@ -1,4 +1,4 @@
-"""Revision 3: tune the ratio planner (qE, qD) on the validation garages with the rules of analyse_r2.tune
+"""Tune the ratio planner (qE, qD) on the validation garages with the rules of analyse_r2.tune
 (UNC reference from runs_r2/val_*). Writes results/v2/tuning_validation_r3.csv and tuning_choice_r3.json."""
 import sys, json, os, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

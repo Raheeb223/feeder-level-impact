@@ -1,4 +1,4 @@
-"""Many garages with explicit LV connections (revision 3).
+"""Many garages with explicit LV connections.
 
 Same protocol as multi_garage.py (K = 1, 5, 10, 20, 30, 40, 59 garages at distinct DTs, ten random placements per K, garages
 drawn from the 26 simulated garages), but every garage is connected like the case-study garage: the DT secondary gets an explicit

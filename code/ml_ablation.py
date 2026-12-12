@@ -1,4 +1,4 @@
-"""Ablation of the physics-informed parts of PI-XGBoost (revision 2, comment 2).
+"""Ablation of the physics-informed parts of PI-XGBoost.
 
 Four point models with the same XGBoost hyperparameters (depth 5, 600 trees, early stopping on the validation
 garages) and the same physical upper bound E_max (applied to every model, as in the paper):

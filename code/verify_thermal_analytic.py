@@ -1,4 +1,4 @@
-"""Analytical checks of the IEEE C57.91 / C57.110 model in thermal.py (revision 3).
+"""Analytical checks of the IEEE C57.91 / C57.110 model in thermal.py.
 1 rated sinusoidal load at constant ambient: hot spot = ambient + top-oil rise + hot-spot rise (closed form)
 2 hot spot of 110 degC: ageing acceleration factor = 1 (C57.91 Eq. 2)
 3 load step: top-oil and hot-spot rises follow the closed-form exponentials of C57.91 Clause 7

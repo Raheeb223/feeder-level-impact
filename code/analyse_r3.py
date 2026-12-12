@@ -1,4 +1,4 @@
-"""Revision 3 analyses -> paper/numbers_r3.tex (\\Wt... macros), paper/tab_*_r3.tex and results/v2/r3_summary.json.
+"""Third-stage analyses -> paper/numbers_r3.tex (\\Wt... macros), paper/tab_*_r3.tex and results/v2/r3_summary.json.
 Sections run only when their inputs exist, so the script can be re-run while the runs are in progress.
 Usage: python analyse_r3.py"""
 import json, os, re, sys

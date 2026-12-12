@@ -1,4 +1,4 @@
-"""Run-based sections of the revision-3 analysis; called by analyse_r3.py. Each section is skipped until its runs exist."""
+"""Run-based sections of the third-stage analysis; called by analyse_r3.py. Each section is skipped until its runs exist."""
 import json, os
 import numpy as np
 import pandas as pd
@@ -137,7 +137,7 @@ SHS = ("UNC", "TA", "HIST", "RATIO", "ML", "MLDR", "MLA")
 
 
 def shift_table(put, J):
-    """Behaviour shift (revision 3): 10 scenarios x 16 garages, forecasts (ml_r3.py shift) and one-year runs."""
+    """Behaviour shift: 10 scenarios x 16 garages, forecasts (ml_r3.py shift) and one-year runs."""
     p = R("results", "v2", "ml", "r3_shift.csv")
     if not os.path.exists(p):
         return

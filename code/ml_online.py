@@ -1,4 +1,4 @@
-"""Online forecasting from the run's own charging history (revision; reviewer comment on censored labels).
+"""Online forecasting from the run's own charging history.
 
 The planners of ml_forecast.py take their history from an uncontrolled reference in which every night ends
 full, so their history features ("energy to full charge" of earlier nights) are not what a garage meter records

@@ -1,4 +1,4 @@
-"""Revision 3: superposition (Eq. 8, single-charger sweeps) against the full Simscape garage of ten diode-bridge
+"""Superposition (Eq. 8, single-charger sweeps) against the full Simscape garage of ten diode-bridge
 chargers at seven operating points (simulink/run_superpos_r3.m -> results/v2/r3_superpos_cluster.csv).
 For every case the superposition uses what the annual study uses: the sweep spectrum and grid power of each
 charger at the cell EMF of the case, on the network at its night-time voltage and without background distortion.

@@ -1,4 +1,4 @@
-"""Revision 3: forecast-level analyses (no power flow).
+"""Forecast-level analyses (no power flow).
   base    point accuracy and quantile coverage of every forecast on the ten test garages
   shift   the same on garages 401-416 of every behaviour-shift scenario (shift_cases.py)
   small   small-data regime: models trained on 1, 2, 5, 10 or 40 garages and their first 30, 90 or 365 nights

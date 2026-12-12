@@ -22,12 +22,12 @@ def jobs(groups):
             for s in ALL:
                 J.append(dict(name=f"main_{case}_{s}", kw=kw, strategy=s))
     if "dtbus" in groups:
-        # revision: IEEE 519 with the PCC at the DT LV bus (pq_dtbus); same runs as "main", fewer strategies
+        # IEEE 519 with the PCC at the DT LV bus (pq_dtbus); same runs as "main", fewer strategies
         for case, kw in (("MIX", {}), ("A", dict(n_li=0, charger="A")), ("B", dict(n_li=0, charger="B"))):
             for s in ("UNC", "TOU", "TA", "ML"):
                 J.append(dict(name=f"dtbus_{case}_{s}", kw=kw, strategy=s))
     if "approx" in groups:
-        # revision: LP approximations - 28 instead of 14 tangents, and planners that know tonight's other load
+        # LP approximations - 28 instead of 14 tangents, and planners that know tonight's other load
         # instead of the load one week earlier; case-study garage and five replicates
         for g in [0, 201, 202, 203, 204, 205]:
             for s in ("TA", "ML"):
@@ -118,7 +118,7 @@ def jobs(groups):
         for fid, kw in json.load(open(os.path.join(ROOT, "data", "feeders", "feeders.json"))).items():
             for s in ("NOEV", "UNC", "TA", "ML"):
                 J.append(dict(name=f"fdr{fid}_{s}", kw=kw, strategy=s))
-    # ---------------- revision runs (results/v2/runs_r2) ----------------
+    # ---------------- r2 runs (results/v2/runs_r2) ----------------
     if "r2main" in groups:
         for s in ALL[1:]:
             J.append(dict(name=f"main_MIX_{s}", kw={}, strategy=s))
@@ -164,7 +164,7 @@ def jobs(groups):
             tag = "_".join(f"{k}{v}" for k, v in sorted(par.items()))
             for g in [0] + list(range(201, 226)):
                 J.append(dict(name=f"tun_g{g}_{st}_{tag}", kw=dict(g=g), strategy=st, **par))
-    # ---------------- revision 3 runs (RUNS_DIR=results/v2/runs_r3) ----------------
+    # ---------------- r3 runs (RUNS_DIR=results/v2/runs_r3) ----------------
     G3 = [0] + list(range(201, 226))
     if "r3base" in groups:
         # further forecast baselines and the neutral-aware objective, case-study garage and replicates
@@ -271,7 +271,7 @@ def work(job):
         for k, val in PV._base.items():
             PV.PAR[k].value = val
         PV.PAR["dep_naive"].value = job.get("dep_naive", PV._dep_naive_default)
-        os.environ["LP_M"] = str(job.get("lpm", LPM0))         # (revision 3) finite value of lost load; default from the environment
+        os.environ["LP_M"] = str(job.get("lpm", LPM0))         # finite value of lost load; default from the environment
         for k, val in job.get("pv", {}).items():
             if k in PV.PAR:
                 PV.PAR[k].value = val

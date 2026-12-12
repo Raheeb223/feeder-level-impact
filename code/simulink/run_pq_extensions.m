@@ -1,5 +1,5 @@
 function X = run_pq_extensions(root, Str, parts)
-%RUN_PQ_EXTENSIONS  Revision R1 (P1.5, P1.7) Simscape studies.
+%RUN_PQ_EXTENSIONS  Additional Simscape studies (extensions of the charger models).
 %   (1) IEC 61000-3-2: one charger at a time on the stiff garage supply at the normal
 %       operating point (terminal voltage close to nominal), charger A with 48 V and
 %       60 V packs and charger B over their rating ranges; harmonic currents in A rms

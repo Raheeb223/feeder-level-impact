@@ -1,4 +1,4 @@
-"""Revision analyses (results/v2/runs_r2):
+"""Second-stage analyses (results/v2/runs_r2):
   tune    choose every planner's setting on the validation garages 41-50 -> results/v2/tuning_choice.json
   macros  paper/numbers_r2.tex (\\Wr... macros) and results/v2/r2_summary.csv
 Rules (fixed before the replicates were evaluated):
@@ -174,7 +174,7 @@ def macros():
                 r = J(tname(0, s, c[s]))
                 if r:
                     put(f"WrTun{rule}{s}Main", r["unserved_kWh"])
-    # ---- (revision 2, #7) trade-off fronts on the replicates: every planner at all of its settings that were
+    # ---- trade-off fronts on the replicates: every planner at all of its settings that were
     # run on the replicates (default + tuned), compared at equal unserved energy and at equal neutral cut
     TC = json.load(open(R("results", "v2", "tuning_choice.json")))
     FR = {s: ["rep_g{g}_" + s] for s in ("TA", "HIST", "ML")}
@@ -206,7 +206,7 @@ def macros():
             put(f"WrFrontUns{s}", Uc[s])
         put("WrFrontUcutHIST", 100 * (1 - Uc["ML"] / Uc["HIST"]))
         put("WrFrontUcutTA", 100 * (1 - Uc["ML"] / Uc["TA"]))
-    # ---- (revision 2, #6) IEEE 519 with the PCC at the DT LV bus (run_v2.py dtbus)
+    # ---- IEEE 519 with the PCC at the DT LV bus (run_v2.py dtbus)
     DB = {(c, s): J(f"dtbus_{c}_{s}", OLD) for c in ("MIX", "A", "B") for s in ("UNC", "TOU", "TA", "ML")}
     if all(DB.values()):
         g = lambda c, s, k: DB[(c, s)][k]
@@ -224,7 +224,7 @@ def macros():
             put(f"WrDt{cc}Ithreelo", min(v), "{:.1f}"); put(f"WrDt{cc}Ithreehi", max(v), "{:.1f}")
             put(f"WrDt{cc}NokTDD", str(sum(g(c, s, "dtbus_TDD_ok") for s in ("UNC", "TOU", "TA", "ML"))))
             put(f"WrDt{cc}NokIthree", str(sum(g(c, s, "dtbus_I3_ok") for s in ("UNC", "TOU", "TA", "ML"))))
-    # ---- (revision 2) LP approximations: 28 tangents, and planners that know tonight's other load (run_v2 approx)
+    # ---- LP approximations: 28 tangents, and planners that know tonight's other load (run_v2 approx)
     base = lambda g, s: J(f"main_MIX_{s}", OLD) if g == 0 else J(f"rep_g{g}_{s}")
     GA = [0, 201, 202, 203, 204, 205]
     for tag, mac in (("tan28", "Tan"), ("bgp", "Bg")):
@@ -237,7 +237,7 @@ def macros():
             put(f"WrApx{mac}dI", np.mean(dI), "{:.1f}"); put(f"WrApx{mac}dImax", max(dI), "{:.1f}")
             put(f"WrApx{mac}dSmax", max(dS), "{:.2f}")
             put("WrApxN", str(len(GA)))
-    # ---- (revision 2, #2) ablation of the physics-informed parts (ml_ablation.py)
+    # ---- ablation of the physics-informed parts (ml_ablation.py)
     ab = R("results", "v2", "ml", "taskA_ablation.csv")
     if os.path.exists(ab):
         a = pd.read_csv(ab)

@@ -214,7 +214,7 @@ def behaviour(veh, nDays, g=0):
         arr[:, d0:] = np.clip(arr[:, d0:] + da, a_lo, a_hi); dep[:, d0:] = np.clip(dep[:, d0:] + dd, d_lo - 2, d_hi)
     if "rest_dow" in PV.PAR:                  # (day of week, Monday = 0; DoD) weekly rest day
         wd, x = PV.v("rest_dow"); dod[:, (np.arange(nDays) + 6) % 7 == wd] = x
-    if "arr_dod_rho" in PV.PAR:               # (revision) later plug-in -> deeper discharge, within each driver
+    if "arr_dod_rho" in PV.PAR:               # later plug-in -> deeper discharge, within each driver
         c = PV.v("arr_dod_rho")
         for i, v in enumerate(veh):
             za = (arr[i] - v.mu_arr) / max(PV.v("arr_sd_within"), 1e-6)
@@ -226,7 +226,7 @@ def behaviour(veh, nDays, g=0):
 
 
 def soc_bias(chem):
-    """(revision) systematic error of the plug-in SOC estimate; zero unless a shift scenario sets it."""
+    """systematic error of the plug-in SOC estimate; zero unless a shift scenario sets it."""
     if chem == "LA" and "socEst_bias_LA" in PV.PAR:
         return PV.v("socEst_bias_LA")
     return 0.0
@@ -256,7 +256,7 @@ def plan_lp(t0, veh, active, info, Bph, wt, objective):
     groups = [1, 2, 3] if objective == "TA" else [0]
     gA = PV.v("obj_A_weight") if "obj_A_weight" in PV.PAR else 0.0
     if objective == "TA" and gA > 0 and any(veh[k].charger == "A" for k in win):
-        groups = groups + [4]                 # (revision) neutral-aware: squared total power of all A chargers
+        groups = groups + [4]                 # neutral-aware: squared total power of all A chargers
     iz = {}
     for gph in groups:
         for t in horizon:

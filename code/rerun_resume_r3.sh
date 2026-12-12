@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Resume rerun_all_r3.sh from the revision-2 runs (completed runs are cached).
+# Resume rerun_all_r3.sh from the r2 runs (completed runs are cached).
 set -euo pipefail
 cd "$(dirname "$0")"
 step() { echo; echo "=== $(date '+%F %T') $*"; }

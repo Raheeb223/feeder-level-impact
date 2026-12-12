@@ -94,7 +94,7 @@ def day_harmonics(SP, veh, sim, nsub=15, minutes=None):
                     continue
                 pg = sim["Pon"][i, t]
                 S = SP.unit("A", v.V, float(v.ecell(soc)), pg)
-                hm = getattr(v, "hmod", None)          # design diversity (revision), absent by default
+                hm = getattr(v, "hmod", None)          # design diversity, absent by default
                 if hm is not None:
                     S = S * hm
                 mins = (offs[v.phase] + np.arange(m)) % nsub; offs[v.phase] += m
@@ -108,7 +108,7 @@ def day_harmonics(SP, veh, sim, nsub=15, minutes=None):
         Iph[t] = np.sqrt((np.abs(acc) ** 2).mean(axis=0))
         In[t] = np.sqrt((np.abs(neu) ** 2).mean(axis=0))
         Iph_vs[t] = np.abs(acc).max(axis=0)
-        if minutes is not None:              # (revision) 1-min values: harmonic numerator per phase, neutral harmonic
+        if minutes is not None:              # 1-min values: harmonic numerator per phase, neutral harmonic
             minutes[0][t] = np.sqrt((np.abs(acc[:, :, 1:]) ** 2).sum(axis=2))
             minutes[1][t] = np.sqrt((np.abs(neu[:, 1:]) ** 2).sum(axis=1))
             minutes[2][t] = np.abs(acc[:, :, 0])

@@ -1,4 +1,4 @@
-"""Revision 3: further forecast baselines for the planner, all from information available at plug-in.
+"""Further forecast baselines for the planner, all from information available at plug-in.
 
   RATIO  nameplate energy x the vehicle's running ratio (mean of the last 7 nights of energy / nameplate energy);
          quantile from the empirical distribution of the log residual on the training garages

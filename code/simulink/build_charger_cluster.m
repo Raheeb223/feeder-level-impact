@@ -8,7 +8,7 @@ function [mdl, info] = build_charger_cluster(N, type, cfg, saveName)
 %                 voltage loop; input current = G(t)*v(t))
 %   cfg   : struct from pq_config()
 %   saveName : optional file name (.slx) to save the model.
-%   Optional extensions (revision R1, all OFF unless cfg.ext is given):
+%   Optional extensions (all OFF unless cfg.ext is given):
 %     cfg.ext.divA        : true -> charger-A diversity (leakage R,X x U(0.5,1.5),
 %                           L_dc ~ U(0.5,3) mH), drawn from a separate stream
 %     cfg.ext.mixC        : share of type-C chargers (non-PFC SMPS: diode bridge +

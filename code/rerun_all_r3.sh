@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Full regeneration after the base-profile fix (PGCB demand already includes load shedding).
-# Order: network inputs -> Simscape -> validation/tuning -> revision-3 runs -> revision-2 runs -> v2 runs -> analyses.
+# Order: network inputs -> Simscape -> validation/tuning -> r3 runs -> r2 runs -> v2 runs -> analyses.
 # Usage (from the repository root): bash code/rerun_all_r3.sh  (log: results/v2/rerun_all.log)
 set -euo pipefail
 cd "$(dirname "$0")"

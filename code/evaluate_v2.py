@@ -68,7 +68,7 @@ class Evaluator:
         if "bg_perfect" in PV.PAR and PV.v("bg_perfect"):      # sensitivity: planners know tonight's load
             fc = act.copy()
         if "fsig_K" in PV.PAR:
-            # (revision) feeder-level signal: the planner also sees the expected load of all K garages on the
+            # feeder-level signal: the planner also sees the expected load of all K garages on the
             # feeder one week earlier (mean garage profile of the replicate ML runs), scaled to this DT's share
             if not hasattr(self, "_gprof"):
                 self._gprof = np.load(os.path.join(self.root, "results", "v2", "r3_mean_garage_profile.npy"))
@@ -76,7 +76,7 @@ class Evaluator:
         return act, fc
 
     def set_harmonic_diversity(self, seed, angle_only=False):
-        """Phase-angle diversity between diode-bridge chargers (revision): every charger A gets the spectral
+        """Phase-angle diversity between diode-bridge chargers: every charger A gets the spectral
         shape of one of the 300 Latin-hypercube designs (results/v2/charger_diversity.npz), drawn at random among
         the designs with its pack voltage. The modifier r(h) = [X_j(h)/|X_j(1)|] / [X_0(h)/|X_0(1)|] (design j
         against the reference design, both at the design EMF) multiplies the reference spectrum, so magnitudes and
@@ -96,7 +96,7 @@ class Evaluator:
 
     def run(self, strategy, forecast=None, days=None, store_profiles=False, online=None):
         """online: optional forecaster (ml_online.Online) that fills forecast[:, d] before each night from the
-        history of THIS run (revision: censoring of the metered history)."""
+        history of THIS run (avoids censored labels in the metered history)."""
         days = range(self.nd) if days is None else days
         soc = np.ones(self.n)
         dpf = np.array([self.dpf[v.charger] for v in self.veh])
@@ -196,7 +196,7 @@ class Evaluator:
                     **self.pq_extra(prof, days, Inum, wk, IL, tdd_lim))
 
     def pq_extra(self, prof, days, Inum, wk, IL, lim):
-        """(revision) absolute harmonic currents, TDD with I_L = nameplate demand of the chargers, and 1-min
+        """absolute harmonic currents, TDD with I_L = nameplate demand of the chargers, and 1-min
         values instead of 15-min values for the weekly percentiles."""
         if "Inh" not in prof[0] or not IL > 0:
             return {}
@@ -217,7 +217,7 @@ class Evaluator:
                     TDD_1min_max=100 * float(mm.max()) / IL)
 
     def pq_dtbus(self, prof, days, Inum, wk):
-        """Sensitivity (revision): IEEE 519 with the PCC at the DT LV bus, shared with the other customers.
+        """Sensitivity: IEEE 519 with the PCC at the DT LV bus, shared with the other customers.
         IL = mean of the monthly maxima of the 15-min DT fundamental current (phase average, garage plus other
         customers); harmonic currents = those of the garage (the other customers are taken as sinusoidal, so
         the TDD is the garage's contribution); I_SC at the DT LV terminals (source + DT, without the LV line)."""
