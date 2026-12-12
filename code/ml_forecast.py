@@ -39,7 +39,7 @@ def vehicle_nights(g, n=None, n_li=None, nd=365, root=ROOT, charger="native"):
     for i, v in enumerate(veh):
         sd = PV.v("socEst_sd_LA") if v.chem == "LA" else PV.v("socEst_sd_LI")
         soc0 = np.maximum(1 - beh["dod"][i], 0.05)
-        sh = np.clip(soc0 + sd * beh["z"][i], 0, 0.98)
+        sh = np.clip(soc0 + G.soc_bias(v.chem) + sd * beh["z"][i], 0, 0.98)
         En = np.array([v.energy_to_full(s) for s in soc0])
         Ep = np.array([v.energy_to_full(s, v.C_nom) for s in sh])
         for d in range(nd):

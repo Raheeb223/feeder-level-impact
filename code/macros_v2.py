@@ -41,7 +41,7 @@ put("WvGISnFeeders", str(rs["n_feeders_gis"]))
 pole = jload("data", "raw_dpdc", "pole.json")["features"]
 pa = [f.get("attributes", f) for f in pole]
 put("WvGISnPoles", "{:,}".format(len(pa)).replace(",", "\\,"))
-put("WvGISfromPole", "{:,}".format(sum(1 for a in pa if a.get("FromPoleID") not in (None, "", 0))).replace(",", "\\,"))
+put("WvGISfromPole", "{:,}".format(sum(1 for a in pa if str(a.get("FromPoleID") or "").strip())).replace(",", "\\,"))
 def _f(x):
     try:
         return float(x)
@@ -431,8 +431,8 @@ with open(R("paper", "numbers_v2.tex"), "w", encoding="utf8") as f:
         f.write("\\expandafter\\def\\csname r@%s@%s\\endcsname{%s}\n" % (n, k, RES[(n, k)]))
 
 # strategy tables (one per main case)
-SL = [("UNC", "Uncontrolled"), ("TIMER", "Timer"), ("TOU", "TOU"), ("RAND", "Randomised"), ("VF", "Valley filling"),
-      ("TA", "Transformer-aware"), ("HIST", "Statistical (HIST)"), ("ML", "ML-assisted"), ("ORACLE", "Perfect information")]
+SL = [("UNC", "Uncontrolled"), ("TIMER", "Timer"), ("TOU", "Time-of-use rule"), ("RAND", "Random starts"), ("VF", "Valley filling"),
+      ("TA", "Nameplate planner"), ("HIST", "Statistical planner"), ("ML", "ML planner"), ("ORACLE", "Perfect information")]
 for case in ("MIX", "A", "B"):
     b = runs.get(f"main_{case}_NOEV")
     with open(R("paper", f"tab_strat_{case}.tex"), "w", encoding="utf8") as f:

@@ -76,7 +76,7 @@ class Spectra:
         return S * pgrid_kw / (self.PB1 * (f if f > 0 else 1))
 
 
-def day_harmonics(SP, veh, sim, nsub=15):
+def day_harmonics(SP, veh, sim, nsub=15, minutes=None):
     """Returns per-slot rms harmonic currents of the garage feeder: Iph (T, 3, H) and In (T, H) [A],
     and the max over minutes (very-short-time values) of the per-phase THD numerator."""
     n, T = sim["P"].shape
@@ -94,6 +94,9 @@ def day_harmonics(SP, veh, sim, nsub=15):
                     continue
                 pg = sim["Pon"][i, t]
                 S = SP.unit("A", v.V, float(v.ecell(soc)), pg)
+                hm = getattr(v, "hmod", None)          # design diversity (revision), absent by default
+                if hm is not None:
+                    S = S * hm
                 mins = (offs[v.phase] + np.arange(m)) % nsub; offs[v.phase] += m
             else:
                 pg = sim["P"][i, t]
@@ -105,6 +108,10 @@ def day_harmonics(SP, veh, sim, nsub=15):
         Iph[t] = np.sqrt((np.abs(acc) ** 2).mean(axis=0))
         In[t] = np.sqrt((np.abs(neu) ** 2).mean(axis=0))
         Iph_vs[t] = np.abs(acc).max(axis=0)
+        if minutes is not None:              # (revision) 1-min values: harmonic numerator per phase, neutral harmonic
+            minutes[0][t] = np.sqrt((np.abs(acc[:, :, 1:]) ** 2).sum(axis=2))
+            minutes[1][t] = np.sqrt((np.abs(neu[:, 1:]) ** 2).sum(axis=1))
+            minutes[2][t] = np.abs(acc[:, :, 0])
     return Iph, In, Iph_vs
 
 

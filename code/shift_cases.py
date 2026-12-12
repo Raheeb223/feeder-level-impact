@@ -13,4 +13,7 @@ SHIFTS = {
     "light": {"DoD_pop": (0.50, 0.12, 0.20, 0.85)},                         # shallow daily use
     "regime": {"regime": (182, 0.5, -1.5)},                                 # mid-year change of working hours
     "restday": {"rest_dow": (4, 0.15)},                                     # weekly rest day on Friday
+    # revision 3: behaviour the generator does not contain
+    "latedeep": {"arr_dod_rho": 0.6},                                       # later plug-in -> deeper discharge
+    "socbias": {"socEst_bias_LA": 0.10},                                    # rest-voltage SOC estimate biased high by 0.10
 }

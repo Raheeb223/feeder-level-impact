@@ -5,7 +5,7 @@ function prepare_data(root)
 %     data/raw_pgcb/PGCB_date_power_demand.xlsx  UCI PGCB hourly dataset
 %   Outputs:
 %     data/dhaka_temp.csv             365x24 hourly ambient temperature (degC)
-%     data/base_profile_2023.csv      365x24 national demand (MW, demand+shedding)
+%     data/base_profile_2023.csv      365x24 national demand (MW; PGCB demand, which includes load shedding)
 %     data/base_profiles.mat          same, plus normalised profiles
 %   The base-load multiplier is demand/max(demand) over 2023, so that the
 %   IEEE 33-bus nominal load corresponds to the 2023 annual peak hour.
@@ -33,8 +33,9 @@ G = readtable(fullfile(dd, 'raw_pgcb', 'PGCB_date_power_demand.xlsx'));
 dt = G.datetime;
 toNum = @(c) str2double(string(c));
 dem = toNum(G.demand_mw);
-shed = toNum(G.load_shedding); shed(isnan(shed)) = 0;
-tot = dem + shed;                                % un-curtailed demand estimate
+% PGCB demand_mw already equals generation + load shedding (checked: median |d-(g+s)| = 17 MW in shedding hours),
+% so it is the un-curtailed demand estimate itself; shedding must not be added again.
+tot = dem;                                       % un-curtailed demand estimate
 % Timestamps such as 21:59:59 denote the hourly reading at 22:00.
 dtr = dateshift(dt + seconds(1), 'start', 'hour');
 keep = year(dtr) == 2023 & ~isnan(tot) & tot > 1000 & minute(dt + seconds(1)) == 0;

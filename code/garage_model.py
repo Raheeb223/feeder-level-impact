@@ -214,10 +214,22 @@ def behaviour(veh, nDays, g=0):
         arr[:, d0:] = np.clip(arr[:, d0:] + da, a_lo, a_hi); dep[:, d0:] = np.clip(dep[:, d0:] + dd, d_lo - 2, d_hi)
     if "rest_dow" in PV.PAR:                  # (day of week, Monday = 0; DoD) weekly rest day
         wd, x = PV.v("rest_dow"); dod[:, (np.arange(nDays) + 6) % 7 == wd] = x
+    if "arr_dod_rho" in PV.PAR:               # (revision) later plug-in -> deeper discharge, within each driver
+        c = PV.v("arr_dod_rho")
+        for i, v in enumerate(veh):
+            za = (arr[i] - v.mu_arr) / max(PV.v("arr_sd_within"), 1e-6)
+            dod[i] = np.clip(np.sqrt(1 - c ** 2) * (dod[i] - v.mu_dod) + c * sw * za + v.mu_dod, m_lo, m_hi)
     dep = np.maximum(dep, arr + 3.0)          # at least 3 h connected
     z = rs.normal(0, 1, (n, nDays))            # SOC-estimate noise (standardised)
     u = rs.uniform(0, 1, (n, nDays))           # RAND strategy draws
     return dict(arr=arr, dep=dep, dod=dod, z=z, u=u)
+
+
+def soc_bias(chem):
+    """(revision) systematic error of the plug-in SOC estimate; zero unless a shift scenario sets it."""
+    if chem == "LA" and "socEst_bias_LA" in PV.PAR:
+        return PV.v("socEst_bias_LA")
+    return 0.0
 
 
 # ====================================================================== planning (LP)
@@ -242,10 +254,13 @@ def plan_lp(t0, veh, active, info, Bph, wt, objective):
         iu[k] = len(c); c.append(float(os.environ.get("LP_M", "1e4")))                            # unserved kWh penalty: above 2 X / DT * wt (max. marginal value of the squares) for every run
     horizon = sorted({t for w in win.values() for t in w})
     groups = [1, 2, 3] if objective == "TA" else [0]
+    gA = PV.v("obj_A_weight") if "obj_A_weight" in PV.PAR else 0.0
+    if objective == "TA" and gA > 0 and any(veh[k].charger == "A" for k in win):
+        groups = groups + [4]                 # (revision) neutral-aware: squared total power of all A chargers
     iz = {}
     for gph in groups:
         for t in horizon:
-            iz[(gph, t)] = len(c); c.append(wt[t])
+            iz[(gph, t)] = len(c); c.append(wt[t] * (gA if gph == 4 else 1.0))
     nv = len(c)
     rows, cols, vals, b = [], [], [], []
     r = 0
@@ -274,14 +289,15 @@ def plan_lp(t0, veh, active, info, Bph, wt, objective):
     # epigraph of squares: z >= 2 c X - c^2, X = base + sum p
     Pev = sum(float(veh[k].pgrid_max(0.0)) for k in win)
     for gph in groups:
-        base = Bph.sum(axis=0) if gph == 0 else Bph[gph - 1]
-        xmax = base.max() + (Pev if gph == 0 else sum(float(veh[k].pgrid_max(0.0)) for k in win if veh[k].phase == gph))
-        cs = np.linspace(0, max(xmax, 1e-3), 14)
+        inA = (lambda k: veh[k].charger == "A") if gph == 4 else (lambda k: gph == 0 or veh[k].phase == gph)
+        base = Bph.sum(axis=0) if gph == 0 else (np.zeros(Bph.shape[1]) if gph == 4 else Bph[gph - 1])
+        xmax = base.max() + sum(float(veh[k].pgrid_max(0.0)) for k in win if inA(k))
+        cs = np.linspace(0, max(xmax, 1e-3), int(PV.v("n_tangent")) if "n_tangent" in PV.PAR else 14)
         for t in horizon:
             for cj in cs:
                 rows.append(r); cols.append(iz[(gph, t)]); vals.append(-1.0)
                 for k in win:
-                    if (k, t) in idx and (gph == 0 or veh[k].phase == gph):
+                    if (k, t) in idx and inA(k):
                         rows.append(r); cols.append(idx[(k, t)]); vals.append(2 * cj)
                 b.append(cj * cj - 2 * cj * base[t]); r += 1
     A = coo_matrix((vals, (rows, cols)), shape=(r, nv)).tocsr()
@@ -326,7 +342,8 @@ def simulate_day(veh, beh, d, strategy, soc_start, Bph, theta, forecast=None, ro
     soc0 = np.maximum(soc_start - beh["dod"][:, d], 0.05)
     E_need = np.array([v.energy_to_full(s) for v, s in zip(veh, soc0)])
     sd_est = np.array([PV.v("socEst_sd_LA") if v.chem == "LA" else PV.v("socEst_sd_LI") for v in veh])
-    soc_hat0 = np.clip(soc0 + sd_est * beh["z"][:, d], 0.0, 0.98)
+    bias = np.array([soc_bias(v.chem) for v in veh])
+    soc_hat0 = np.clip(soc0 + bias + sd_est * beh["z"][:, d], 0.0, 0.98)
     a_slot = np.ceil((arr - T0) / DT - 1e-9).astype(int)
     d_slot = np.floor((dep - T0) / DT + 1e-9).astype(int)
     soc = soc0.copy(); E_del = np.zeros(n); full = np.zeros(n, bool)

@@ -100,6 +100,7 @@ python code/feeder_calibrate.py
 python code/garage_pcc.py
 matlab -batch "cd code/simulink; run_pq_v2"   # Simscape garage, single-charger and sweep models
 python code/verify_chargerA.py          # independent check of charger A
+python code/verify_thermal_analytic.py  # C57.91/C57.110 model against closed-form results
 matlab -batch "cd code/simulink; verify_simscape"
 python code/generalise_v2.py            # feeder ensemble and other feeders
 python code/ml_forecast.py              # Task A

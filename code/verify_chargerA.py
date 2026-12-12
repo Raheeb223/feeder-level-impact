@@ -29,7 +29,7 @@ def design(E, P):
     return (a + b) / 2
 
 
-def run(V, e, dt=2e-6, T=0.3):
+def run(V, e, dt=2e-6, T=0.3, spec=False):
     E = V / 2 * e; V2 = design(V / 2 * 2.15, 900.0); Zb1 = 230 ** 2 / Sb
     # network seen by one phase-neutral charger, 415 V side: source + DT (Dyn: single-phase load, zero sequence sees
     # the DT only -> 2/3 of the 11 kV part) + phase and neutral conductor
@@ -69,6 +69,8 @@ def run(V, e, dt=2e-6, T=0.3):
     X = 2 * np.fft.fft(i)[:51 * 5 + 1:5][:51] / m
     thd = np.sqrt((abs(X[2:]) ** 2).sum()) / abs(X[1]); idc = a * np.abs(i2[-m:])
     vg = v - Z.real * i; dv = (Z.imag / w) * np.gradient(i, dt); P1 = np.mean((v - (Zt + Zs).real * i) * i)
+    if spec:
+        return X[:51]
     return dict(Pgrid=P1, Pbat=E * idc.mean() + Rint * (idc ** 2).mean(), THD=100 * thd, I3=100 * abs(X[3]) / abs(X[1]), I5=100 * abs(X[5]) / abs(X[1]), V2=V2)
 
 

@@ -57,12 +57,19 @@ def fig_feeder():
         ax.scatter(xs[m], ys[m], s=8 + kva[m] / 25, color=c, edgecolor=DARK, lw=0.4, zorder=3, label=f"DT {lab} ({m.sum()})")
     g = [d for d in D if d["name"] == pcc["dt_name"]][0]
     gx, gy = float(B[int(g["bus"])]["x_m"]) / 1e3, float(B[int(g["bus"])]["y_m"]) / 1e3
-    ax.scatter([gx + 0.035], [gy], s=8 + 200 / 25, color=BLUE, edgecolor=DARK, lw=0.4, zorder=5)
-    ax.scatter([gx + 0.035], [gy], s=120, facecolor="none", edgecolor=ORANGE, lw=1.6, zorder=5,
-               label="garage DT (200 kVA; shares a pole with\na large DT, drawn offset)")
+    ax.scatter([gx], [gy], marker="*", s=110, color=ORANGE, edgecolor=DARK, lw=0.5, zorder=6,
+               label="Garage DT (200 kVA, on the\nsame pole as a larger DT)")
     ax.scatter([0], [0], marker="s", s=40, color=DARK, zorder=4, label="Matuail 33/11 kV")
     ax.set_xlabel("East (km from substation)"); ax.set_ylabel("North (km)")
     ax.set_aspect("equal")
+    x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
+    tx = gx + (0.25 if gx < (x0 + x1) / 2 else -0.25) * (x1 - x0)
+    ax.annotate("garage DT", xy=(gx, gy), xytext=(tx, gy + 0.12 * (y1 - y0)), fontsize=6.5, color=DARK,
+                ha="center", arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.0), zorder=7)
+    sx, sy = x0 + 0.05 * (x1 - x0), y1 - 0.06 * (y1 - y0)
+    ax.plot([sx, sx + 0.5], [sy, sy], color=DARK, lw=2, solid_capstyle="butt", zorder=7)
+    ax.text(sx + 0.25, sy - 0.03 * (y1 - y0), "0.5 km", ha="center", va="top", fontsize=6, color=DARK)
+    ax.set_xlim(x0, x1); ax.set_ylim(y0, y1)
     ax.legend(loc="upper center", frameon=False, fontsize=6, bbox_to_anchor=(0.5, -0.17), ncol=2, columnspacing=1.0)
     ax.text(0.99, 0.01, f"{summ['nDT']} DTs, {summ['kVA']/1e3:.1f} MVA\nroute {summ['route_length_km']:.1f} km",
             transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=MID)
@@ -70,40 +77,46 @@ def fig_feeder():
 
 
 def fig_framework():
-    """Framework schematic: data -> models -> ML tasks -> scheduler -> physics evaluation."""
+    """Framework schematic in four columns: input data -> physical models -> coordination -> evaluation."""
     from matplotlib.patches import FancyBboxPatch
-    fig, ax = plt.subplots(figsize=(W2, 3.3)); ax.set_xlim(0, 100); ax.set_ylim(0, 46); ax.axis("off")
-
-    def box(x, y, w, h, title, body, ls="-", lw=1.0):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=1.2", fc="white", ec="black", ls=ls, lw=lw))
-        ax.text(x + w / 2, y + h - 1.6, title, ha="center", va="top", fontsize=7, color="black", weight="bold")
-        ax.text(x + w / 2, y + h - 4.6, body, ha="center", va="top", fontsize=6, color="black", linespacing=1.25)
-
-    def arrow(x0, y0, x1, y1):
-        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color="black", lw=0.9))
+    fig, ax = plt.subplots(figsize=(W2, 3.3)); ax.set_xlim(0, 100); ax.set_ylim(0, 60); ax.axis("off")
     summ = json.load(open(os.path.join(ROOT, "data", "feeder", "reconstruction_summary.json")))
-    src = (("DPDC GIS", f"{summ['nDT']} DTs, {summ['poles_gis']} poles,\nnameplate data"),
-           ("DPDC report", "feeder import,\nlosses, PF"),
-           ("PGCB, NASA", "hourly demand,\nair temperature"),
-           ("Simscape", "chargers A and B:\npower, spectra"),
-           ("Road test", "measured battery\ncurrent of an E3W"),
-           ("Assumptions", "SOH, driver\nbehaviour"))
-    for i, (t, b) in enumerate(src):
-        box(1 + i * 16.6, 35, 15, 10, t, b, lw=1.8 if t == "Road test" else 1.0)
-    box(1, 20, 28, 11, "GIS-parameterised feeder", "MST topology, OpenDSS,\ncalibrated to annual import")
-    box(36, 20, 28, 11, "10-vehicle garage", "individual vehicles, taper,\n1-min battery physics")
-    box(71, 20, 28, 11, "ML (Task A)", "PI-XGBoost quantile forecast\nof energy and plug-out", ls="--")
-    for x0, x1 in ((8.5, 8.5), (25.1, 16), (41.7, 24), (58.3, 44), (74.9, 50), (91.5, 58)):
-        arrow(x0, 34.6, x1, 31.4)
-    arrow(64.6, 25.5, 70.4, 25.5)
-    box(1, 2, 28, 14, "Physics evaluation", "unbalanced 4-wire power flow;\nIEEE 519 at the PCC;\nC57.91/C57.110 ageing", lw=1.8)
-    box(36, 2, 28, 14, "Scheduler (Task C)", "MPC/LP, transformer-aware;\nbaselines UNC, Timer, TOU,\nRand, VF, TA, HIST")
-    box(71, 2, 28, 14, "Surrogate (Task B)", "ML of the physics chain,\ntrained on its outputs;\nscreening only", ls="--")
-    arrow(15, 19.6, 15, 16.4); arrow(50, 19.6, 50, 16.4); arrow(85, 19.6, 60, 16.4)
-    arrow(35.4, 9, 29.6, 9)
-    ax.annotate("", xy=(85, 1.2), xytext=(15, 1.2), arrowprops=dict(arrowstyle="-|>", color="black", lw=0.9,
-                connectionstyle="arc3,rad=0.12"))
-    ax.set_ylim(-6, 46)
+    cols = (("1  Input data", "#eef3fb", BLUE, (
+                ("DPDC GIS layers", f"{summ['nDT']} DTs, {summ['poles_gis']} poles"),
+                ("DPDC annual report", "feeder import, losses"),
+                ("PGCB, NASA POWER", "demand, temperature"),
+                ("Road test of an E3W", "battery current"),
+                ("Assumptions", "battery health, drivers"))),
+            ("2  Physical models", "#fdf0ea", ORANGE, (
+                ("11 kV feeder model", "GIS-based topology,\ncalibrated, OpenDSS"),
+                ("Charger models", "Simscape: diode bridge\nand PFC"),
+                ("E3W garages", "5-60 vehicles, individual\npacks, 1-min physics"))),
+            ("3  Coordination", "#e9f7f1", AQUA, (
+                ("Vehicle information", "nameplate, meter history,\nforecasts of need"),
+                ("Charging scheduler", "transformer-aware MPC,\n15-min slots"),
+                ("Strategies compared", "rules, and planners with\nless or more information"))),
+            ("4  Annual evaluation", "#fdf6e3", YELLOW, (
+                ("Power flow", "unbalanced, four-wire,\nfeeder and LV line"),
+                ("Power quality", "IEEE 519-2022, IEC\n61000-3-2, neutral current"),
+                ("Transformer ageing", "IEEE C57.91 and\nIEEE C57.110"))))
+    cw, gap, x0 = 22.0, 3.0, 1.0
+    for i, (head, bg, ec, boxes) in enumerate(cols):
+        x = x0 + i * (cw + gap)
+        ax.add_patch(FancyBboxPatch((x, 1), cw, 57, boxstyle="round,pad=0,rounding_size=1.5", fc=bg, ec="none"))
+        ax.text(x + cw / 2, 55.8, head, ha="center", va="top", fontsize=7, weight="bold", color=DARK)
+        n = len(boxes); top, bot, sep = 51.0, 2.5, 1.6
+        h = (top - bot - (n - 1) * sep) / n
+        for j, (t, body) in enumerate(boxes):
+            y = top - (j + 1) * h - j * sep
+            ax.add_patch(FancyBboxPatch((x + 1.2, y), cw - 2.4, h, boxstyle="round,pad=0,rounding_size=1.0",
+                                        fc="white", ec=ec, lw=0.9))
+            nb = body.count("\n") + 1
+            yc = y + h / 2 + 1.5 * nb / 2 - 0.2
+            ax.text(x + cw / 2, yc + 0.4, t, ha="center", va="bottom", fontsize=6.0, weight="bold", color=DARK)
+            ax.text(x + cw / 2, yc - 0.6, body, ha="center", va="top", fontsize=5.4, color=MID, linespacing=1.15)
+        if i < len(cols) - 1:
+            ax.annotate("", xy=(x + cw + gap + 0.3, 27.0), xytext=(x + cw - 0.3, 27.0),
+                        arrowprops=dict(arrowstyle="-|>,head_width=0.4,head_length=0.7", color=DARK, lw=1.4))
     save(fig, "v2_framework")
 
 
@@ -341,6 +354,11 @@ def fig_thermal():
             v.append(r["ageing_h_per_yr"] - b["ageing_h_per_yr"] if r and b else np.nan)
         axs[1].bar(np.arange(3) + (j - 3) * w, v, w - 0.01, color=STRAT_COLOR[s], label=SHORT[s],
                    hatch="////" if s in ("TOU", "VF") else None, edgecolor="white", lw=0.3)
+        if s == "UNC":       # value of uncontrolled charging above each group (symlog axis is linear below 0.1)
+            for i, x in enumerate(v):
+                if np.isfinite(x):
+                    axs[1].text(i, x * (1.6 if x > 0.1 else 1.0) + (0.0 if x > 0.1 else 0.06), f"UNC {x:.2g}",
+                                ha="center", va="bottom", fontsize=6, color=DARK)
     axs[1].set_xticks(np.arange(3)); axs[1].set_xticklabels([f"DT peak {l}" for _, l in groups])
     axs[1].set_ylabel("Ageing added by garage (h/yr)"); axs[1].set_yscale("symlog", linthresh=0.1)
     axs[1].set_ylim(0, 40); axs[1].legend(frameon=False, fontsize=6, ncol=2, loc="upper left", handlelength=1.0, columnspacing=0.8, bbox_to_anchor=(0.0, 0.97))
@@ -506,7 +524,7 @@ def fig_multi():
             g = D[D.strategy == s].copy(); g["y"] = q[k](g); h = g.groupby("K").y
             x = np.array(sorted(g.K.unique())); m, lo, hi = h.mean().to_numpy(), h.min().to_numpy(), h.max().to_numpy()
             ax.fill_between(x, lo, hi, color=c, alpha=0.15, lw=0)
-            ax.plot(x, m, color=c, marker=mk, ms=3, label={"UNC": "Uncontrolled", "TOU": "TOU", "ML": "ML-assisted"}[s])
+            ax.plot(x, m, color=c, marker=mk, ms=3, label={"UNC": "Uncontrolled", "TOU": "TOU", "ML": "ML planner"}[s])
         ax.set_xlabel("Garages"); ax.set_ylabel(l); ax.set_xlim(0, 60)
     axs[0].axhline(b.Vmv_min, color=DARK, lw=0.8, ls=":"); axs[2].axhline(b.Phead_max_kW / 1e3, color=DARK, lw=0.8, ls=":")
     axs[3].axhline(100, color=DARK, lw=0.8, ls="--")
